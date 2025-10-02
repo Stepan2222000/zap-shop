@@ -40,27 +40,65 @@ export default function Header({ cartItemCount = 0, onSearchClick }: HeaderProps
             <div className="flex items-center gap-8">
               {/* Logo */}
               <Link href="/" data-testid="link-home">
-                <div className="group relative flex items-center gap-2">
-                  {/* Hexagon Icon */}
+                <div className="group relative flex items-center gap-3">
+                  {/* Modern Gear Icon */}
                   <div className="relative">
-                    <svg width="40" height="40" viewBox="0 0 40 40" className="drop-shadow-lg">
+                    <div className="absolute inset-0 bg-gradient-to-br from-red-500 to-orange-600 blur-md opacity-60 group-hover:opacity-100 transition-opacity rounded-full" />
+                    <svg width="45" height="45" viewBox="0 0 100 100" className="relative drop-shadow-2xl">
                       <defs>
-                        <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#FF0000" />
-                          <stop offset="50%" stopColor="#FF4444" />
-                          <stop offset="100%" stopColor="#FF6666" />
+                        <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#EF4444" />
+                          <stop offset="50%" stopColor="#F97316" />
+                          <stop offset="100%" stopColor="#FBBF24" />
                         </linearGradient>
+                        <filter id="glow">
+                          <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+                          <feMerge>
+                            <feMergeNode in="coloredBlur"/>
+                            <feMergeNode in="SourceGraphic"/>
+                          </feMerge>
+                        </filter>
                       </defs>
-                      <path d="M20 2 L35 11 L35 29 L20 38 L5 29 L5 11 Z" fill="url(#logoGrad)" stroke="#FFD700" strokeWidth="2" />
-                      <text x="20" y="26" textAnchor="middle" fill="white" fontSize="18" fontWeight="900" fontFamily="Oswald">AP</text>
+                      {/* Gear shape */}
+                      <circle cx="50" cy="50" r="35" fill="url(#logoGradient)" filter="url(#glow)" />
+                      <circle cx="50" cy="50" r="20" fill="#1F2937" />
+                      {/* Center bolt */}
+                      <circle cx="50" cy="50" r="8" fill="url(#logoGradient)" />
+                      <circle cx="50" cy="50" r="4" fill="#1F2937" />
+                      {/* Gear teeth indicators */}
+                      <path d="M 50 15 L 55 25 L 45 25 Z" fill="url(#logoGradient)" />
+                      <path d="M 85 50 L 75 55 L 75 45 Z" fill="url(#logoGradient)" />
+                      <path d="M 50 85 L 55 75 L 45 75 Z" fill="url(#logoGradient)" />
+                      <path d="M 15 50 L 25 55 L 25 45 Z" fill="url(#logoGradient)" />
                     </svg>
                   </div>
                   {/* Text */}
-                  <div className="flex flex-col leading-none">
-                    <span className="text-2xl font-black text-white tracking-tight font-display" style={{textShadow: '2px 2px 4px rgba(0,0,0,0.5)'}}>
-                      ALL<span className="text-red-500">_</span><span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-500">PARTS</span>
+                  <div className="flex flex-col leading-none group-hover:scale-105 transition-transform">
+                    <div className="flex items-baseline gap-0.5">
+                      <span className="text-2xl font-black font-display tracking-tight" style={{
+                        background: 'linear-gradient(135deg, #FFFFFF 0%, #F3F4F6 100%)',
+                        WebkitBackgroundClip: 'text',
+                        WebkitTextFillColor: 'transparent',
+                        textShadow: '0 2px 10px rgba(255,255,255,0.1)'
+                      }}>
+                        ALL
+                      </span>
+                      <span className="text-2xl font-black text-red-500 font-display">_</span>
+                      <span className="text-2xl font-black font-display tracking-tight" style={{
+                        background: 'linear-gradient(135deg, #EF4444 0%, #F97316 50%, #FBBF24 100%)',
+                        WebkitBackgroundClip: 'text',
+                        WebkitTextFillColor: 'transparent'
+                      }}>
+                        PARTS
+                      </span>
+                    </div>
+                    <span className="text-[9px] font-bold tracking-widest uppercase mt-1" style={{
+                      background: 'linear-gradient(90deg, #FBBF24, #FCD34D)',
+                      WebkitBackgroundClip: 'text',
+                      WebkitTextFillColor: 'transparent'
+                    }}>
+                      оригинал • гарантия
                     </span>
-                    <span className="text-[8px] text-yellow-400 font-bold tracking-wider uppercase mt-0.5">оригинальные запчасти</span>
                   </div>
                 </div>
               </Link>
