@@ -1,18 +1,132 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, boolean, timestamp, serial, decimal } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
 export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
 });
 
+export const brands = pgTable("brands", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull().unique(),
+  slug: text("slug").notNull().unique(),
+  logoUrl: text("logo_url"),
+  productCount: integer("product_count").default(0),
+});
+
+export const categories = pgTable("categories", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull().unique(),
+  slug: text("slug").notNull().unique(),
+});
+
+export const vehicleTypes = pgTable("vehicle_types", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull().unique(),
+  slug: text("slug").notNull().unique(),
+});
+
+export const products = pgTable("products", {
+  id: serial("id").primaryKey(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  brandId: integer("brand_id").notNull().references(() => brands.id),
+  sku: text("sku").notNull(),
+  descriptionShort: text("description_short"),
+  priceCurrentRub: decimal("price_current_rub", { precision: 10, scale: 2 }).notNull(),
+  priceOldRub: decimal("price_old_rub", { precision: 10, scale: 2 }),
+  inStock: boolean("in_stock").default(true),
+  quantityAvailable: integer("quantity_available").default(0),
+  categoryId: integer("category_id").references(() => categories.id),
+  vehicleTypeId: integer("vehicle_type_id").references(() => vehicleTypes.id),
+  images: text("images").array().default(sql`ARRAY[]::text[]`),
+  dealType: text("deal_type"),
+  rating: decimal("rating", { precision: 2, scale: 1 }),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const compatibleModels = pgTable("compatible_models", {
+  id: serial("id").primaryKey(),
+  productId: integer("product_id").notNull().references(() => products.id, { onDelete: 'cascade' }),
+  brandName: text("brand_name").notNull(),
+  modelName: text("model_name").notNull(),
+  years: text("years").notNull(),
+});
+
+export const cartSessions = pgTable("cart_sessions", {
+  id: text("id").primaryKey(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const cartItems = pgTable("cart_items", {
+  id: serial("id").primaryKey(),
+  sessionId: text("session_id").notNull().references(() => cartSessions.id, { onDelete: 'cascade' }),
+  productId: integer("product_id").notNull().references(() => products.id),
+  quantity: integer("quantity").notNull().default(1),
+  addedAt: timestamp("added_at").defaultNow(),
+});
+
+// Zod schemas
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
 });
 
+export const insertBrandSchema = createInsertSchema(brands).omit({
+  id: true,
+  productCount: true,
+});
+
+export const insertCategorySchema = createInsertSchema(categories).omit({
+  id: true,
+});
+
+export const insertVehicleTypeSchema = createInsertSchema(vehicleTypes).omit({
+  id: true,
+});
+
+export const insertProductSchema = createInsertSchema(products).omit({
+  id: true,
+  createdAt: true,
+}).extend({
+  priceCurrentRub: z.string().or(z.number()),
+  priceOldRub: z.string().or(z.number()).optional(),
+  rating: z.string().or(z.number()).optional(),
+});
+
+export const insertCompatibleModelSchema = createInsertSchema(compatibleModels).omit({
+  id: true,
+});
+
+export const insertCartItemSchema = createInsertSchema(cartItems).omit({
+  id: true,
+  addedAt: true,
+});
+
+// Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
+
+export type InsertBrand = z.infer<typeof insertBrandSchema>;
+export type Brand = typeof brands.$inferSelect;
+
+export type InsertCategory = z.infer<typeof insertCategorySchema>;
+export type Category = typeof categories.$inferSelect;
+
+export type InsertVehicleType = z.infer<typeof insertVehicleTypeSchema>;
+export type VehicleType = typeof vehicleTypes.$inferSelect;
+
+export type InsertProduct = z.infer<typeof insertProductSchema>;
+export type Product = typeof products.$inferSelect;
+
+export type InsertCompatibleModel = z.infer<typeof insertCompatibleModelSchema>;
+export type CompatibleModel = typeof compatibleModels.$inferSelect;
+
+export type InsertCartItem = z.infer<typeof insertCartItemSchema>;
+export type CartItem = typeof cartItems.$inferSelect;
+
+export type CartSession = typeof cartSessions.$inferSelect;
