@@ -40,17 +40,17 @@ export default function Header({ cartItemCount = 0, onSearchClick }: HeaderProps
             <div className="flex items-center gap-8">
               {/* Logo */}
               <Link href="/" data-testid="link-home">
-                <div className="flex items-center gap-2 group">
-                  <div className="bg-red-600 px-4 py-2 rounded-md relative overflow-hidden group-hover:bg-red-700 transition-colors">
-                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
-                    <span className="relative text-xl font-black text-white tracking-tight font-display">
-                      ALL<span className="text-yellow-400">_</span>PARTS
-                    </span>
-                  </div>
-                  <div className="hidden lg:block">
-                    <div className="text-[10px] text-gray-400 uppercase tracking-wider font-bold">
-                      Оригинал
+                <div className="flex items-center gap-3 group">
+                  <div className="flex items-center">
+                    <div className="bg-red-600 px-3 py-1.5 rounded-l-md group-hover:bg-red-700 transition-colors">
+                      <span className="text-lg font-black text-white font-display">ALL</span>
                     </div>
+                    <div className="bg-gray-800 px-3 py-1.5 rounded-r-md group-hover:bg-gray-700 transition-colors">
+                      <span className="text-lg font-black text-white font-display">PARTS</span>
+                    </div>
+                  </div>
+                  <div className="hidden lg:block text-xs text-gray-400 font-medium">
+                    100% оригинал
                   </div>
                 </div>
               </Link>

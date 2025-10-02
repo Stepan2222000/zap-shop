@@ -355,10 +355,13 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
             <div>
               <div className="mb-6">
-                <div className="bg-red-600 inline-block px-5 py-2.5 rounded-md mb-4">
-                  <span className="text-2xl font-black text-white tracking-tight font-display">
-                    ALL<span className="text-yellow-400">_</span>PARTS
-                  </span>
+                <div className="inline-flex items-center">
+                  <div className="bg-red-600 px-4 py-2 rounded-l-md">
+                    <span className="text-2xl font-black text-white font-display">ALL</span>
+                  </div>
+                  <div className="bg-gray-800 px-4 py-2 rounded-r-md">
+                    <span className="text-2xl font-black text-white font-display">PARTS</span>
+                  </div>
                 </div>
               </div>
               <p className="text-gray-400 text-sm leading-relaxed">
