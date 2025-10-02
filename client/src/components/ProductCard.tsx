@@ -12,12 +12,12 @@ interface ProductCardProps {
   brand: string;
   sku: string;
   priceCurrentRub: number;
-  priceOldRub?: number;
-  inStock: boolean;
+  priceOldRub?: number | null;
+  inStock: boolean | null;
   image?: string;
   onAddToCart?: (id: string) => void;
   dealType?: "hot" | "free-shipping" | null;
-  rating?: number;
+  rating?: number | null;
 }
 
 export default function ProductCard({
@@ -49,7 +49,7 @@ export default function ProductCard({
   return (
     <Link href={`/parts/${slug}`}>
       <Card 
-        className="group relative overflow-hidden h-[280px] bg-white hover:shadow-2xl transition-all duration-500 border-0 shadow-md hover:-translate-y-2" 
+        className="group relative overflow-hidden h-[340px] bg-white hover:shadow-2xl transition-all duration-500 border-0 shadow-md hover:-translate-y-2" 
         data-testid={`card-product-${id}`}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
@@ -113,7 +113,7 @@ export default function ProductCard({
         </div>
 
         {/* Content Section */}
-        <div className="p-3 flex flex-col h-[140px]">
+        <div className="p-3 flex flex-col h-[200px]">
           <div className="flex-1">
             {/* Brand */}
             <div className="text-[9px] font-bold text-red-600 uppercase tracking-wider mb-1">
@@ -134,10 +134,10 @@ export default function ProductCard({
                 {[...Array(5)].map((_, i) => (
                   <Star 
                     key={i} 
-                    className={`h-2 w-2 ${i < Math.floor(rating) ? 'fill-yellow-400 text-yellow-400' : 'fill-gray-200 text-gray-200'}`}
+                    className={`h-2 w-2 ${i < Math.floor(rating || 0) ? 'fill-yellow-400 text-yellow-400' : 'fill-gray-200 text-gray-200'}`}
                   />
                 ))}
-                <span className="text-[8px] text-gray-500 ml-1">({rating})</span>
+                <span className="text-[8px] text-gray-500 ml-1">({rating || 0})</span>
               </div>
             </div>
           </div>
