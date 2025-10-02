@@ -283,42 +283,510 @@ function ProductsTab() {
 }
 
 function BrandsTab() {
+  const { toast } = useToast();
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [newBrand, setNewBrand] = useState({ name: "", slug: "" });
+
+  const { data: brands = [], isLoading } = useQuery<Brand[]>({
+    queryKey: ["/api/brands"],
+  });
+
+  const createMutation = useMutation({
+    mutationFn: async (data: { name: string; slug: string }) => {
+      return await apiRequest("POST", "/api/brands", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/brands"] });
+      toast({ title: "Бренд добавлен" });
+      setNewBrand({ name: "", slug: "" });
+    },
+    onError: () => {
+      toast({ title: "Ошибка добавления", variant: "destructive" });
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: { name: string; slug: string } }) => {
+      return await apiRequest("PATCH", `/api/brands/${id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/brands"] });
+      toast({ title: "Бренд обновлен" });
+      setEditingId(null);
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      return await apiRequest("DELETE", `/api/brands/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/brands"] });
+      toast({ title: "Бренд удален" });
+    },
+  });
+
+  if (isLoading) {
+    return <div>Загрузка...</div>;
+  }
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>Добавить бренд</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Название</Label>
+              <Input
+                data-testid="input-brand-name"
+                placeholder="Yamaha, Honda..."
+                value={newBrand.name}
+                onChange={(e) => setNewBrand({ ...newBrand, name: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Slug</Label>
+              <Input
+                data-testid="input-brand-slug"
+                placeholder="yamaha, honda..."
+                value={newBrand.slug}
+                onChange={(e) => setNewBrand({ ...newBrand, slug: e.target.value })}
+              />
+            </div>
+          </div>
+          <Button
+            data-testid="button-add-brand"
+            onClick={() => createMutation.mutate(newBrand)}
+            disabled={!newBrand.name || !newBrand.slug || createMutation.isPending}
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Добавить бренд
+          </Button>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Список брендов</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {brands.map((brand) => (
+              <BrandItem
+                key={brand.id}
+                brand={brand}
+                isEditing={editingId === brand.id}
+                onEdit={() => setEditingId(brand.id)}
+                onCancel={() => setEditingId(null)}
+                onSave={(data) => updateMutation.mutate({ id: brand.id, data })}
+                onDelete={() => deleteMutation.mutate(brand.id)}
+                isSaving={updateMutation.isPending}
+              />
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function BrandItem({
+  brand,
+  isEditing,
+  onEdit,
+  onCancel,
+  onSave,
+  onDelete,
+  isSaving,
+}: {
+  brand: Brand;
+  isEditing: boolean;
+  onEdit: () => void;
+  onCancel: () => void;
+  onSave: (data: { name: string; slug: string }) => void;
+  onDelete: () => void;
+  isSaving: boolean;
+}) {
+  const [editName, setEditName] = useState(brand.name);
+  const [editSlug, setEditSlug] = useState(brand.slug);
+
+  if (isEditing) {
+    return (
+      <Card>
+        <CardContent className="pt-6 space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Название</Label>
+              <Input
+                data-testid={`input-edit-name-${brand.id}`}
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Slug</Label>
+              <Input
+                data-testid={`input-edit-slug-${brand.id}`}
+                value={editSlug}
+                onChange={(e) => setEditSlug(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <Button
+              data-testid={`button-save-${brand.id}`}
+              onClick={() => onSave({ name: editName, slug: editSlug })}
+              disabled={isSaving}
+            >
+              <Save className="w-4 h-4 mr-2" />
+              Сохранить
+            </Button>
+            <Button variant="outline" onClick={onCancel} data-testid={`button-cancel-${brand.id}`}>
+              <X className="w-4 h-4 mr-2" />
+              Отмена
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Управление брендами</CardTitle>
-        <CardDescription>Добавление, редактирование и удаление брендов</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <p className="text-gray-600">В разработке...</p>
+      <CardContent className="pt-6">
+        <div className="flex justify-between items-start">
+          <div className="flex-1">
+            <div className="font-bold text-lg mb-1">{brand.name}</div>
+            <div className="text-sm text-gray-600 mb-1">Slug: {brand.slug}</div>
+            <div className="text-sm text-gray-500">Товаров: {brand.productCount || 0}</div>
+          </div>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={onEdit} data-testid={`button-edit-${brand.id}`}>
+              <Edit className="w-4 h-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onDelete}
+              data-testid={`button-delete-${brand.id}`}
+            >
+              <Trash2 className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
       </CardContent>
     </Card>
   );
 }
 
 function CategoriesTab() {
+  const { toast } = useToast();
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [newCategory, setNewCategory] = useState({ name: "", slug: "" });
+
+  const { data: categories = [], isLoading } = useQuery<Category[]>({
+    queryKey: ["/api/categories"],
+  });
+
+  const createMutation = useMutation({
+    mutationFn: async (data: { name: string; slug: string }) => {
+      return await apiRequest("POST", "/api/categories", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
+      toast({ title: "Категория добавлена" });
+      setNewCategory({ name: "", slug: "" });
+    },
+    onError: () => {
+      toast({ title: "Ошибка добавления", variant: "destructive" });
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: { name: string; slug: string } }) => {
+      return await apiRequest("PATCH", `/api/categories/${id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
+      toast({ title: "Категория обновлена" });
+      setEditingId(null);
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      return await apiRequest("DELETE", `/api/categories/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
+      toast({ title: "Категория удалена" });
+    },
+  });
+
+  if (isLoading) {
+    return <div>Загрузка...</div>;
+  }
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Управление категориями</CardTitle>
-        <CardDescription>Добавление, редактирование и удаление категорий</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <p className="text-gray-600">В разработке...</p>
-      </CardContent>
-    </Card>
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>Добавить категорию</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Название</Label>
+              <Input
+                data-testid="input-category-name"
+                placeholder="Фильтры, Масла..."
+                value={newCategory.name}
+                onChange={(e) => setNewCategory({ ...newCategory, name: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Slug</Label>
+              <Input
+                data-testid="input-category-slug"
+                placeholder="filters, oils..."
+                value={newCategory.slug}
+                onChange={(e) => setNewCategory({ ...newCategory, slug: e.target.value })}
+              />
+            </div>
+          </div>
+          <Button
+            data-testid="button-add-category"
+            onClick={() => createMutation.mutate(newCategory)}
+            disabled={!newCategory.name || !newCategory.slug || createMutation.isPending}
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Добавить категорию
+          </Button>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Список категорий</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {categories.map((category) => (
+              <SimpleItem
+                key={category.id}
+                item={category}
+                isEditing={editingId === category.id}
+                onEdit={() => setEditingId(category.id)}
+                onCancel={() => setEditingId(null)}
+                onSave={(data) => updateMutation.mutate({ id: category.id, data })}
+                onDelete={() => deleteMutation.mutate(category.id)}
+                isSaving={updateMutation.isPending}
+              />
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
   );
 }
 
 function VehicleTypesTab() {
+  const { toast } = useToast();
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [newType, setNewType] = useState({ name: "", slug: "" });
+
+  const { data: vehicleTypes = [], isLoading } = useQuery<VehicleType[]>({
+    queryKey: ["/api/vehicle-types"],
+  });
+
+  const createMutation = useMutation({
+    mutationFn: async (data: { name: string; slug: string }) => {
+      return await apiRequest("POST", "/api/vehicle-types", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/vehicle-types"] });
+      toast({ title: "Тип транспорта добавлен" });
+      setNewType({ name: "", slug: "" });
+    },
+    onError: () => {
+      toast({ title: "Ошибка добавления", variant: "destructive" });
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: { name: string; slug: string } }) => {
+      return await apiRequest("PATCH", `/api/vehicle-types/${id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/vehicle-types"] });
+      toast({ title: "Тип транспорта обновлен" });
+      setEditingId(null);
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      return await apiRequest("DELETE", `/api/vehicle-types/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/vehicle-types"] });
+      toast({ title: "Тип транспорта удален" });
+    },
+  });
+
+  if (isLoading) {
+    return <div>Загрузка...</div>;
+  }
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>Добавить тип транспорта</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Название</Label>
+              <Input
+                data-testid="input-vehicle-type-name"
+                placeholder="Мотоциклы, ATV..."
+                value={newType.name}
+                onChange={(e) => setNewType({ ...newType, name: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Slug</Label>
+              <Input
+                data-testid="input-vehicle-type-slug"
+                placeholder="motorcycles, atv..."
+                value={newType.slug}
+                onChange={(e) => setNewType({ ...newType, slug: e.target.value })}
+              />
+            </div>
+          </div>
+          <Button
+            data-testid="button-add-vehicle-type"
+            onClick={() => createMutation.mutate(newType)}
+            disabled={!newType.name || !newType.slug || createMutation.isPending}
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Добавить тип транспорта
+          </Button>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Список типов транспорта</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {vehicleTypes.map((type) => (
+              <SimpleItem
+                key={type.id}
+                item={type}
+                isEditing={editingId === type.id}
+                onEdit={() => setEditingId(type.id)}
+                onCancel={() => setEditingId(null)}
+                onSave={(data) => updateMutation.mutate({ id: type.id, data })}
+                onDelete={() => deleteMutation.mutate(type.id)}
+                isSaving={updateMutation.isPending}
+              />
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function SimpleItem({
+  item,
+  isEditing,
+  onEdit,
+  onCancel,
+  onSave,
+  onDelete,
+  isSaving,
+}: {
+  item: { id: number; name: string; slug: string };
+  isEditing: boolean;
+  onEdit: () => void;
+  onCancel: () => void;
+  onSave: (data: { name: string; slug: string }) => void;
+  onDelete: () => void;
+  isSaving: boolean;
+}) {
+  const [editName, setEditName] = useState(item.name);
+  const [editSlug, setEditSlug] = useState(item.slug);
+
+  if (isEditing) {
+    return (
+      <Card>
+        <CardContent className="pt-6 space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Название</Label>
+              <Input
+                data-testid={`input-edit-name-${item.id}`}
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Slug</Label>
+              <Input
+                data-testid={`input-edit-slug-${item.id}`}
+                value={editSlug}
+                onChange={(e) => setEditSlug(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <Button
+              data-testid={`button-save-${item.id}`}
+              onClick={() => onSave({ name: editName, slug: editSlug })}
+              disabled={isSaving}
+            >
+              <Save className="w-4 h-4 mr-2" />
+              Сохранить
+            </Button>
+            <Button variant="outline" onClick={onCancel} data-testid={`button-cancel-${item.id}`}>
+              <X className="w-4 h-4 mr-2" />
+              Отмена
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Управление типами транспорта</CardTitle>
-        <CardDescription>Добавление, редактирование и удаление типов транспорта</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <p className="text-gray-600">В разработке...</p>
+      <CardContent className="pt-6">
+        <div className="flex justify-between items-start">
+          <div className="flex-1">
+            <div className="font-bold text-lg mb-1">{item.name}</div>
+            <div className="text-sm text-gray-600">Slug: {item.slug}</div>
+          </div>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={onEdit} data-testid={`button-edit-${item.id}`}>
+              <Edit className="w-4 h-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onDelete}
+              data-testid={`button-delete-${item.id}`}
+            >
+              <Trash2 className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
       </CardContent>
     </Card>
   );

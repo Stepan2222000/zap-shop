@@ -4,7 +4,9 @@ import {
   type Brand, 
   type InsertBrand,
   type Category,
+  type InsertCategory,
   type VehicleType,
+  type InsertVehicleType,
   type Product,
   type InsertProduct,
   type CompatibleModel,
@@ -46,9 +48,15 @@ export interface IStorage {
   // Category methods
   getCategories(): Promise<Category[]>;
   getCategoryBySlug(slug: string): Promise<Category | undefined>;
+  createCategory(category: InsertCategory): Promise<Category>;
+  updateCategory(id: number, category: Partial<InsertCategory>): Promise<Category | undefined>;
+  deleteCategory(id: number): Promise<void>;
 
   // Vehicle type methods
   getVehicleTypes(): Promise<VehicleType[]>;
+  createVehicleType(vehicleType: InsertVehicleType): Promise<VehicleType>;
+  updateVehicleType(id: number, vehicleType: Partial<InsertVehicleType>): Promise<VehicleType | undefined>;
+  deleteVehicleType(id: number): Promise<void>;
 
   // Product methods
   getProducts(filters?: {
@@ -143,9 +151,37 @@ export class DbStorage implements IStorage {
     return result[0];
   }
 
+  async createCategory(category: InsertCategory): Promise<Category> {
+    const result = await db.insert(categories).values(category).returning();
+    return result[0];
+  }
+
+  async updateCategory(id: number, category: Partial<InsertCategory>): Promise<Category | undefined> {
+    const result = await db.update(categories).set(category).where(eq(categories.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteCategory(id: number): Promise<void> {
+    await db.delete(categories).where(eq(categories.id, id));
+  }
+
   // Vehicle type methods
   async getVehicleTypes(): Promise<VehicleType[]> {
     return db.select().from(vehicleTypes).orderBy(vehicleTypes.name);
+  }
+
+  async createVehicleType(vehicleType: InsertVehicleType): Promise<VehicleType> {
+    const result = await db.insert(vehicleTypes).values(vehicleType).returning();
+    return result[0];
+  }
+
+  async updateVehicleType(id: number, vehicleType: Partial<InsertVehicleType>): Promise<VehicleType | undefined> {
+    const result = await db.update(vehicleTypes).set(vehicleType).where(eq(vehicleTypes.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteVehicleType(id: number): Promise<void> {
+    await db.delete(vehicleTypes).where(eq(vehicleTypes.id, id));
   }
 
   // Product methods

@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertProductSchema, insertBrandSchema, insertCompatibleModelSchema, insertCartItemSchema, insertSiteSettingSchema } from "@shared/schema";
+import { insertProductSchema, insertBrandSchema, insertCompatibleModelSchema, insertCartItemSchema, insertSiteSettingSchema, insertCategorySchema, insertVehicleTypeSchema } from "@shared/schema";
 import { z } from "zod";
 import { transformProducts } from "./api-helpers";
 import "./types";
@@ -79,6 +79,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/categories", async (req, res) => {
+    try {
+      const validatedData = insertCategorySchema.parse(req.body);
+      const category = await storage.createCategory(validatedData);
+      res.status(201).json(category);
+    } catch (error) {
+      console.error("Error creating category:", error);
+      res.status(400).json({ error: "Invalid category data" });
+    }
+  });
+
+  app.patch("/api/categories/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const validatedData = insertCategorySchema.partial().parse(req.body);
+      const category = await storage.updateCategory(id, validatedData);
+      if (!category) {
+        return res.status(404).json({ error: "Category not found" });
+      }
+      res.json(category);
+    } catch (error) {
+      console.error("Error updating category:", error);
+      res.status(400).json({ error: "Invalid category data" });
+    }
+  });
+
+  app.delete("/api/categories/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteCategory(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting category:", error);
+      res.status(500).json({ error: "Failed to delete category" });
+    }
+  });
+
   // Vehicle types endpoints
   app.get("/api/vehicle-types", async (req, res) => {
     try {
@@ -87,6 +124,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching vehicle types:", error);
       res.status(500).json({ error: "Failed to fetch vehicle types" });
+    }
+  });
+
+  app.post("/api/vehicle-types", async (req, res) => {
+    try {
+      const validatedData = insertVehicleTypeSchema.parse(req.body);
+      const vehicleType = await storage.createVehicleType(validatedData);
+      res.status(201).json(vehicleType);
+    } catch (error) {
+      console.error("Error creating vehicle type:", error);
+      res.status(400).json({ error: "Invalid vehicle type data" });
+    }
+  });
+
+  app.patch("/api/vehicle-types/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const validatedData = insertVehicleTypeSchema.partial().parse(req.body);
+      const vehicleType = await storage.updateVehicleType(id, validatedData);
+      if (!vehicleType) {
+        return res.status(404).json({ error: "Vehicle type not found" });
+      }
+      res.json(vehicleType);
+    } catch (error) {
+      console.error("Error updating vehicle type:", error);
+      res.status(400).json({ error: "Invalid vehicle type data" });
+    }
+  });
+
+  app.delete("/api/vehicle-types/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteVehicleType(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting vehicle type:", error);
+      res.status(500).json({ error: "Failed to delete vehicle type" });
     }
   });
 
