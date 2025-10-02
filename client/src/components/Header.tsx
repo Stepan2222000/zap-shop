@@ -38,11 +38,19 @@ export default function Header({ cartItemCount = 0, onSearchClick }: HeaderProps
         <div className="mx-auto max-w-7xl px-4">
           <div className="flex h-16 items-center justify-between gap-4">
             <div className="flex items-center gap-8">
-              {/* Logo - Simple */}
+              {/* Logo */}
               <Link href="/" data-testid="link-home">
-                <div className="flex items-center gap-2">
-                  <div className="bg-red-600 px-3 py-1.5 rounded">
-                    <span className="text-xl font-black text-white tracking-tight font-display">ALL_PARTS</span>
+                <div className="flex items-center gap-2 group">
+                  <div className="bg-red-600 px-4 py-2 rounded-md relative overflow-hidden group-hover:bg-red-700 transition-colors">
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
+                    <span className="relative text-xl font-black text-white tracking-tight font-display">
+                      ALL<span className="text-yellow-400">_</span>PARTS
+                    </span>
+                  </div>
+                  <div className="hidden lg:block">
+                    <div className="text-[10px] text-gray-400 uppercase tracking-wider font-bold">
+                      Оригинал
+                    </div>
                   </div>
                 </div>
               </Link>

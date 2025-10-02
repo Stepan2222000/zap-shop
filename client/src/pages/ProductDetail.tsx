@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Minus, Plus, ShoppingCart, Truck, RotateCcw } from "lucide-react";
+import { Minus, Plus, ShoppingCart, Truck, RotateCcw, CheckCircle2 } from "lucide-react";
 
 export default function ProductDetail() {
   const [quantity, setQuantity] = useState(1);
@@ -27,11 +27,18 @@ export default function ProductDetail() {
     attributes: {
       "Тип": "Масляный фильтр",
       "Производитель": "Yamaha (оригинал)",
-      "Совместимость": "YZF-R1, YZF-R6, MT-09, FZ-09",
-      "Материал": "Целлюлоза + синтетика",
-      "Размеры": "65mm x 76mm",
-      "Вес": "120г",
+      "Артикул OEM": "278003041",
     },
+    compatibleModels: [
+      { brand: "Yamaha", model: "YZF-R1", years: "2015-2023" },
+      { brand: "Yamaha", model: "YZF-R6", years: "2017-2023" },
+      { brand: "Yamaha", model: "MT-09", years: "2014-2023" },
+      { brand: "Yamaha", model: "FZ-09", years: "2014-2017" },
+      { brand: "Yamaha", model: "MT-10", years: "2016-2023" },
+      { brand: "Yamaha", model: "XSR900", years: "2016-2023" },
+      { brand: "Yamaha", model: "Tracer 900", years: "2018-2023" },
+      { brand: "Yamaha", model: "Niken", years: "2019-2023" },
+    ],
   };
 
   const relatedProducts = [
@@ -213,6 +220,50 @@ export default function ProductDetail() {
               </div>
             </div>
           </div>
+
+          {/* Compatible Models Section */}
+          <section className="mb-12">
+            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-900 dark:to-gray-800 rounded-xl p-8 border-2 border-blue-200 dark:border-gray-700">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="bg-blue-600 p-2 rounded-lg">
+                  <CheckCircle2 className="h-6 w-6 text-white" />
+                </div>
+                <h2 className="text-2xl font-bold font-display">Подходит для моделей</h2>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                {product.compatibleModels.map((model, index) => (
+                  <div
+                    key={index}
+                    className="bg-white dark:bg-gray-950 rounded-lg p-4 border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 hover:shadow-lg transition-all duration-200"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="mt-1">
+                        <CheckCircle2 className="h-4 w-4 text-green-600" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-xs text-muted-foreground uppercase tracking-wide mb-1">
+                          {model.brand}
+                        </div>
+                        <div className="font-bold text-base mb-1 truncate">
+                          {model.model}
+                        </div>
+                        <div className="text-sm text-muted-foreground">
+                          {model.years}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              
+              <div className="mt-6 p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
+                <p className="text-sm text-gray-700 dark:text-gray-300">
+                  <span className="font-bold">Важно:</span> Перед покупкой уточните совместимость по VIN-коду вашего транспортного средства или проконсультируйтесь с нашими специалистами.
+                </p>
+              </div>
+            </div>
+          </section>
 
           <section>
             <h2 className="text-2xl font-semibold mb-6">Похожие товары</h2>
