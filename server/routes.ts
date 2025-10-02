@@ -1,15 +1,303 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { insertProductSchema, insertBrandSchema, insertCompatibleModelSchema, insertCartItemSchema } from "@shared/schema";
+import { z } from "zod";
+import "./types";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  // Brands endpoints
+  app.get("/api/brands", async (req, res) => {
+    try {
+      const brands = await storage.getBrands();
+      res.json(brands);
+    } catch (error) {
+      console.error("Error fetching brands:", error);
+      res.status(500).json({ error: "Failed to fetch brands" });
+    }
+  });
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  app.get("/api/brands/:slug", async (req, res) => {
+    try {
+      const brand = await storage.getBrandBySlug(req.params.slug);
+      if (!brand) {
+        return res.status(404).json({ error: "Brand not found" });
+      }
+      res.json(brand);
+    } catch (error) {
+      console.error("Error fetching brand:", error);
+      res.status(500).json({ error: "Failed to fetch brand" });
+    }
+  });
+
+  app.post("/api/brands", async (req, res) => {
+    try {
+      const validatedData = insertBrandSchema.parse(req.body);
+      const brand = await storage.createBrand(validatedData);
+      res.status(201).json(brand);
+    } catch (error) {
+      console.error("Error creating brand:", error);
+      res.status(400).json({ error: "Invalid brand data" });
+    }
+  });
+
+  app.patch("/api/brands/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const validatedData = insertBrandSchema.partial().parse(req.body);
+      const brand = await storage.updateBrand(id, validatedData);
+      if (!brand) {
+        return res.status(404).json({ error: "Brand not found" });
+      }
+      res.json(brand);
+    } catch (error) {
+      console.error("Error updating brand:", error);
+      res.status(400).json({ error: "Invalid brand data" });
+    }
+  });
+
+  app.delete("/api/brands/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteBrand(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting brand:", error);
+      res.status(500).json({ error: "Failed to delete brand" });
+    }
+  });
+
+  // Categories endpoints
+  app.get("/api/categories", async (req, res) => {
+    try {
+      const categories = await storage.getCategories();
+      res.json(categories);
+    } catch (error) {
+      console.error("Error fetching categories:", error);
+      res.status(500).json({ error: "Failed to fetch categories" });
+    }
+  });
+
+  // Vehicle types endpoints
+  app.get("/api/vehicle-types", async (req, res) => {
+    try {
+      const vehicleTypes = await storage.getVehicleTypes();
+      res.json(vehicleTypes);
+    } catch (error) {
+      console.error("Error fetching vehicle types:", error);
+      res.status(500).json({ error: "Failed to fetch vehicle types" });
+    }
+  });
+
+  // Products endpoints
+  app.get("/api/products", async (req, res) => {
+    try {
+      const filters = {
+        brandId: req.query.brandId ? parseInt(req.query.brandId as string) : undefined,
+        categoryId: req.query.categoryId ? parseInt(req.query.categoryId as string) : undefined,
+        vehicleTypeId: req.query.vehicleTypeId ? parseInt(req.query.vehicleTypeId as string) : undefined,
+        minPrice: req.query.minPrice ? parseFloat(req.query.minPrice as string) : undefined,
+        maxPrice: req.query.maxPrice ? parseFloat(req.query.maxPrice as string) : undefined,
+        inStock: req.query.inStock === 'true',
+        limit: req.query.limit ? parseInt(req.query.limit as string) : 20,
+        offset: req.query.offset ? parseInt(req.query.offset as string) : 0,
+      };
+
+      const result = await storage.getProducts(filters);
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching products:", error);
+      res.status(500).json({ error: "Failed to fetch products" });
+    }
+  });
+
+  app.get("/api/products/featured", async (req, res) => {
+    try {
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 8;
+      const products = await storage.getFeaturedProducts(limit);
+      res.json(products);
+    } catch (error) {
+      console.error("Error fetching featured products:", error);
+      res.status(500).json({ error: "Failed to fetch featured products" });
+    }
+  });
+
+  app.get("/api/products/search", async (req, res) => {
+    try {
+      const query = req.query.q as string;
+      if (!query || query.trim().length === 0) {
+        return res.json([]);
+      }
+
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 20;
+      const products = await storage.searchProducts(query, limit);
+      res.json(products);
+    } catch (error) {
+      console.error("Error searching products:", error);
+      res.status(500).json({ error: "Failed to search products" });
+    }
+  });
+
+  app.get("/api/products/:slug", async (req, res) => {
+    try {
+      const product = await storage.getProductBySlug(req.params.slug);
+      if (!product) {
+        return res.status(404).json({ error: "Product not found" });
+      }
+      res.json(product);
+    } catch (error) {
+      console.error("Error fetching product:", error);
+      res.status(500).json({ error: "Failed to fetch product" });
+    }
+  });
+
+  app.post("/api/products", async (req, res) => {
+    try {
+      const validatedData = insertProductSchema.parse(req.body);
+      const product = await storage.createProduct(validatedData);
+      res.status(201).json(product);
+    } catch (error) {
+      console.error("Error creating product:", error);
+      res.status(400).json({ error: "Invalid product data" });
+    }
+  });
+
+  app.patch("/api/products/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const validatedData = insertProductSchema.partial().parse(req.body);
+      const product = await storage.updateProduct(id, validatedData);
+      if (!product) {
+        return res.status(404).json({ error: "Product not found" });
+      }
+      res.json(product);
+    } catch (error) {
+      console.error("Error updating product:", error);
+      res.status(400).json({ error: "Invalid product data" });
+    }
+  });
+
+  app.delete("/api/products/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteProduct(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting product:", error);
+      res.status(500).json({ error: "Failed to delete product" });
+    }
+  });
+
+  // Compatible models endpoints
+  app.get("/api/products/:slug/compatible-models", async (req, res) => {
+    try {
+      const product = await storage.getProductBySlug(req.params.slug);
+      if (!product) {
+        return res.status(404).json({ error: "Product not found" });
+      }
+
+      const models = await storage.getCompatibleModels(product.id);
+      res.json(models);
+    } catch (error) {
+      console.error("Error fetching compatible models:", error);
+      res.status(500).json({ error: "Failed to fetch compatible models" });
+    }
+  });
+
+  app.post("/api/products/:productId/compatible-models", async (req, res) => {
+    try {
+      const productId = parseInt(req.params.productId);
+      const validatedData = insertCompatibleModelSchema.parse({ ...req.body, productId });
+      const model = await storage.createCompatibleModel(validatedData);
+      res.status(201).json(model);
+    } catch (error) {
+      console.error("Error creating compatible model:", error);
+      res.status(400).json({ error: "Invalid compatible model data" });
+    }
+  });
+
+  // Cart endpoints
+  app.get("/api/cart", async (req, res) => {
+    try {
+      // Initialize session to ensure it persists
+      if (!req.session.initialized) {
+        req.session.initialized = true;
+      }
+      
+      const sessionId = req.sessionID;
+      await storage.getOrCreateCartSession(sessionId);
+      const items = await storage.getCartItems(sessionId);
+      res.json(items);
+    } catch (error) {
+      console.error("Error fetching cart:", error);
+      res.status(500).json({ error: "Failed to fetch cart" });
+    }
+  });
+
+  app.post("/api/cart", async (req, res) => {
+    try {
+      // Initialize session to ensure it persists
+      if (!req.session.initialized) {
+        req.session.initialized = true;
+      }
+      
+      const sessionId = req.sessionID;
+      await storage.getOrCreateCartSession(sessionId);
+      
+      const validatedData = insertCartItemSchema.parse({
+        ...req.body,
+        sessionId,
+      });
+      
+      const item = await storage.addToCart(validatedData);
+      res.status(201).json(item);
+    } catch (error) {
+      console.error("Error adding to cart:", error);
+      res.status(400).json({ error: "Invalid cart item data" });
+    }
+  });
+
+  app.patch("/api/cart/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const validationSchema = z.object({
+        quantity: z.number().int().min(0),
+      });
+      
+      const { quantity } = validationSchema.parse(req.body);
+      const item = await storage.updateCartItemQuantity(id, quantity);
+      res.json(item);
+    } catch (error) {
+      console.error("Error updating cart item:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid quantity" });
+      }
+      res.status(500).json({ error: "Failed to update cart item" });
+    }
+  });
+
+  app.delete("/api/cart/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.removeFromCart(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error removing from cart:", error);
+      res.status(500).json({ error: "Failed to remove from cart" });
+    }
+  });
+
+  app.delete("/api/cart", async (req, res) => {
+    try {
+      const sessionId = req.sessionID;
+      await storage.clearCart(sessionId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error clearing cart:", error);
+      res.status(500).json({ error: "Failed to clear cart" });
+    }
+  });
 
   const httpServer = createServer(app);
-
   return httpServer;
 }
