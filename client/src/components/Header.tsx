@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { ShoppingCart, Search, User, Menu, Phone, Heart, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import ThemeToggle from "@/components/ThemeToggle";
 
 interface HeaderProps {
   cartItemCount?: number;
@@ -135,6 +136,10 @@ export default function Header({ cartItemCount = 0, onSearchClick }: HeaderProps
                   </span>
                 </Button>
               </Link>
+
+              <div className="text-gray-300">
+                <ThemeToggle />
+              </div>
 
               <Button
                 variant="ghost"

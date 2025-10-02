@@ -31,7 +31,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-background">
       <Header cartItemCount={0} />
       
       {/* Epic Hero Section */}
@@ -131,46 +131,46 @@ export default function Home() {
       </section>
 
       {/* Stats with Colors */}
-      <section className="py-12 bg-gradient-to-b from-gray-50 to-white">
+      <section className="py-12 bg-gradient-to-b from-muted/20 to-background">
         <div className="mx-auto max-w-7xl px-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            <Card className="p-6 text-center hover:shadow-2xl transition-all duration-300 border-2 border-blue-200 hover:border-blue-400 hover:scale-105 bg-gradient-to-br from-blue-50 to-white">
+            <Card className="p-6 text-center hover:shadow-2xl transition-all duration-300 border-2 border-blue-200 dark:border-blue-800 hover:border-blue-400 dark:hover:border-blue-600 hover:scale-105">
               <div className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-blue-800 font-display">50,000+</div>
-              <div className="text-sm font-bold text-gray-700 mt-2">Товаров в наличии</div>
+              <div className="text-sm font-bold text-foreground/70 mt-2">Товаров в наличии</div>
             </Card>
-            <Card className="p-6 text-center hover:shadow-2xl transition-all duration-300 border-2 border-green-200 hover:border-green-400 hover:scale-105 bg-gradient-to-br from-green-50 to-white">
+            <Card className="p-6 text-center hover:shadow-2xl transition-all duration-300 border-2 border-green-200 dark:border-green-800 hover:border-green-400 dark:hover:border-green-600 hover:scale-105">
               <div className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-green-800 font-display">24/7</div>
-              <div className="text-sm font-bold text-gray-700 mt-2">Поддержка клиентов</div>
+              <div className="text-sm font-bold text-foreground/70 mt-2">Поддержка клиентов</div>
             </Card>
-            <Card className="p-6 text-center hover:shadow-2xl transition-all duration-300 border-2 border-purple-200 hover:border-purple-400 hover:scale-105 bg-gradient-to-br from-purple-50 to-white">
+            <Card className="p-6 text-center hover:shadow-2xl transition-all duration-300 border-2 border-purple-200 dark:border-purple-800 hover:border-purple-400 dark:hover:border-purple-600 hover:scale-105">
               <div className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-purple-800 font-display">1-2</div>
-              <div className="text-sm font-bold text-gray-700 mt-2">Дня доставка</div>
+              <div className="text-sm font-bold text-foreground/70 mt-2">Дня доставка</div>
             </Card>
-            <Card className="p-6 text-center hover:shadow-2xl transition-all duration-300 border-2 border-red-200 hover:border-red-400 hover:scale-105 bg-gradient-to-br from-red-50 to-white">
+            <Card className="p-6 text-center hover:shadow-2xl transition-all duration-300 border-2 border-red-200 dark:border-red-800 hover:border-red-400 dark:hover:border-red-600 hover:scale-105">
               <div className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-600 to-red-800 font-display">15+</div>
-              <div className="text-sm font-bold text-gray-700 mt-2">Лет на рынке</div>
+              <div className="text-sm font-bold text-foreground/70 mt-2">Лет на рынке</div>
             </Card>
           </div>
         </div>
       </section>
 
       {/* Brands Section */}
-      <section className="py-16 bg-white">
+      <section className="py-16 bg-background">
         <div className="mx-auto max-w-7xl px-4">
           <div className="text-center mb-12">
             <div className="inline-block bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-2 rounded-full mb-4 font-bold text-sm uppercase tracking-wider">
               Официальный дилер
             </div>
-            <h2 className="text-5xl md:text-6xl font-black text-gray-900 font-display">
+            <h2 className="text-5xl md:text-6xl font-black text-foreground font-display">
               ТОПОВЫЕ <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-600 to-orange-600">БРЕНДЫ</span>
             </h2>
-            <p className="text-gray-600 mt-4 text-lg">Работаем напрямую с производителями</p>
+            <p className="text-muted-foreground mt-4 text-lg">Работаем напрямую с производителями</p>
           </div>
 
           {brandsLoading ? (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
               {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-                <Card key={i} className="h-32 animate-pulse bg-gray-200" />
+                <Card key={i} className="h-32 animate-pulse bg-muted" />
               ))}
             </div>
           ) : (
