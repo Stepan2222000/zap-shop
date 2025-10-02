@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertProductSchema, insertBrandSchema, insertCompatibleModelSchema, insertCartItemSchema } from "@shared/schema";
 import { z } from "zod";
+import { transformProducts } from "./api-helpers";
 import "./types";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -104,7 +105,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
 
       const result = await storage.getProducts(filters);
-      res.json(result);
+      
+      // Create brands map for transformation
+      const brandsData = await storage.getBrands();
+      const brandsMap = new Map(brandsData.map(b => [b.id, b.name]));
+      
+      const transformedProducts = await transformProducts(result.products, brandsMap);
+      
+      res.json({
+        products: transformedProducts,
+        total: result.total
+      });
     } catch (error) {
       console.error("Error fetching products:", error);
       res.status(500).json({ error: "Failed to fetch products" });
@@ -115,7 +126,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const limit = req.query.limit ? parseInt(req.query.limit as string) : 8;
       const products = await storage.getFeaturedProducts(limit);
-      res.json(products);
+      
+      // Create brands map for transformation
+      const brandsData = await storage.getBrands();
+      const brandsMap = new Map(brandsData.map(b => [b.id, b.name]));
+      
+      const transformedProducts = await transformProducts(products, brandsMap);
+      res.json(transformedProducts);
     } catch (error) {
       console.error("Error fetching featured products:", error);
       res.status(500).json({ error: "Failed to fetch featured products" });
@@ -131,7 +148,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const limit = req.query.limit ? parseInt(req.query.limit as string) : 20;
       const products = await storage.searchProducts(query, limit);
-      res.json(products);
+      
+      // Create brands map for transformation
+      const brandsData = await storage.getBrands();
+      const brandsMap = new Map(brandsData.map(b => [b.id, b.name]));
+      
+      const transformedProducts = await transformProducts(products, brandsMap);
+      res.json(transformedProducts);
     } catch (error) {
       console.error("Error searching products:", error);
       res.status(500).json({ error: "Failed to search products" });
@@ -144,7 +167,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!product) {
         return res.status(404).json({ error: "Product not found" });
       }
-      res.json(product);
+      
+      // Get brand name
+      const brands = await storage.getBrands();
+      const brandName = brands.find(b => b.id === product.brandId)?.name || 'Unknown';
+      
+      const { id, brandId, priceCurrentRub, priceOldRub, rating, ...rest } = product;
+      const transformed = {
+        ...rest,
+        id: String(id),
+        priceCurrentRub: parseFloat(priceCurrentRub),
+        priceOldRub: priceOldRub ? parseFloat(priceOldRub) : null,
+        rating: rating ? parseFloat(rating) : null,
+        brand: brandName,
+      };
+      
+      res.json(transformed);
     } catch (error) {
       console.error("Error fetching product:", error);
       res.status(500).json({ error: "Failed to fetch product" });

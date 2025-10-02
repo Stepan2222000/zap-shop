@@ -21,6 +21,7 @@ import {
   cartItems,
   cartSessions,
 } from "@shared/schema";
+import type { ProductWithBrand } from "@shared/types";
 import { db } from "./db";
 import { eq, and, or, sql, ilike, desc } from "drizzle-orm";
 import { normalizeForSearch } from "./search-utils";

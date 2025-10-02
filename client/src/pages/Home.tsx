@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/Header";
 import SearchBar from "@/components/SearchBar";
 import BrandCard from "@/components/BrandCard";
@@ -8,82 +9,21 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "wouter";
 import { ChevronRight, Truck, Shield, CreditCard, Zap, Phone, Award, Package, Clock, Percent, Star, TrendingUp, ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
+import type { Brand } from "@shared/schema";
+import type { ProductResponse } from "@shared/types";
 
 export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
 
-  const brands = [
-    { name: "Yamaha", slug: "yamaha", productCount: 1234 },
-    { name: "Honda", slug: "honda", productCount: 1189 },
-    { name: "Sea-Doo", slug: "sea-doo", productCount: 956 },
-    { name: "Polaris", slug: "polaris", productCount: 845 },
-    { name: "Kawasaki", slug: "kawasaki", productCount: 778 },
-    { name: "Suzuki", slug: "suzuki", productCount: 667 },
-    { name: "Can-Am", slug: "can-am", productCount: 498 },
-    { name: "Arctic Cat", slug: "arctic-cat", productCount: 387 },
-  ];
+  // Fetch brands
+  const { data: brands = [], isLoading: brandsLoading } = useQuery<Brand[]>({
+    queryKey: ['/api/brands'],
+  });
 
-  const featuredProducts = [
-    {
-      id: "1",
-      slug: "yamaha-filter-278003041",
-      name: "Масляный фильтр Yamaha для двигателя YZF-R1 2015-2023",
-      brand: "Yamaha",
-      sku: "278003041",
-      priceCurrentRub: 1250,
-      priceOldRub: 1500,
-      inStock: true,
-      dealType: "hot" as const,
-      rating: 4.8,
-    },
-    {
-      id: "2",
-      slug: "honda-brake-pad-45022",
-      name: "Тормозные колодки Honda CBR задние оригинал",
-      brand: "Honda",
-      sku: "45022-K01",
-      priceCurrentRub: 3200,
-      inStock: true,
-      dealType: "free-shipping" as const,
-      rating: 4.5,
-    },
-    {
-      id: "3",
-      slug: "polaris-belt-3211",
-      name: "Ремень вариатора Polaris RZR 1000 усиленный Kevlar",
-      brand: "Polaris",
-      sku: "3211154",
-      priceCurrentRub: 5800,
-      priceOldRub: 8900,
-      inStock: true,
-      dealType: null,
-      rating: 4.9,
-    },
-    {
-      id: "4",
-      slug: "sea-doo-impeller",
-      name: "Импеллер Sea-Doo GTX 260 оригинальный",
-      brand: "Sea-Doo",
-      sku: "267000636",
-      priceCurrentRub: 12500,
-      priceOldRub: 14000,
-      inStock: true,
-      dealType: "hot" as const,
-      rating: 5.0,
-    },
-    {
-      id: "5",
-      slug: "kawasaki-chain",
-      name: "Цепь привода Kawasaki DID 520VX3 усиленная",
-      brand: "Kawasaki",
-      sku: "520VX3-120",
-      priceCurrentRub: 4200,
-      priceOldRub: 5500,
-      inStock: true,
-      dealType: "free-shipping" as const,
-      rating: 4.7,
-    },
-  ];
+  // Fetch featured products
+  const { data: featuredProducts = [], isLoading: productsLoading } = useQuery<ProductResponse[]>({
+    queryKey: ['/api/products/featured'],
+  });
 
   const handleSearch = (value: string) => {
     console.log("Search:", value);
@@ -227,11 +167,19 @@ export default function Home() {
             <p className="text-gray-600 mt-4 text-lg">Работаем напрямую с производителями</p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-            {brands.map((brand) => (
-              <BrandCard key={brand.slug} {...brand} />
-            ))}
-          </div>
+          {brandsLoading ? (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+                <Card key={i} className="h-32 animate-pulse bg-gray-200" />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+              {brands.map((brand) => (
+                <BrandCard key={brand.slug} name={brand.name} slug={brand.slug} productCount={brand.productCount || 0} />
+              ))}
+            </div>
+          )}
           
           <div className="text-center">
             <Link href="/parts">
@@ -263,15 +211,23 @@ export default function Home() {
             <p className="text-gray-700 text-xl font-semibold">Ограниченное количество • Только оригинал</p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
-            {featuredProducts.map((product) => (
-              <ProductCard
-                key={product.id}
-                {...product}
-                onAddToCart={(id) => console.log("Add to cart:", id)}
-              />
-            ))}
-          </div>
+          {productsLoading ? (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <Card key={i} className="h-[280px] animate-pulse bg-gray-200" />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
+              {featuredProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  {...product}
+                  onAddToCart={(id) => console.log("Add to cart:", id)}
+                />
+              ))}
+            </div>
+          )}
           
           <div className="text-center">
             <Link href="/parts?sort=discount">
