@@ -1,5 +1,9 @@
 import Header from '../Header';
 
 export default function HeaderExample() {
-  return <Header cartItemCount={3} onSearchClick={() => console.log('Search clicked')} />;
+  return (
+    <div className="min-h-screen bg-gray-100">
+      <Header cartItemCount={3} onSearchClick={() => console.log('Search clicked')} />
+    </div>
+  );
 }
