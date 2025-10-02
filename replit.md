@@ -40,6 +40,7 @@ Preferred communication style: Simple, everyday language.
 2. **Parts Catalog** (`/parts`) - Product listing with filters and pagination
 3. **Product Detail** (`/parts/:slug`) - Individual product page
 4. **Cart** (`/cart`) - Shopping cart management (no checkout)
+5. **Admin Panel** (`/admin`) - Complete CRUD interface for managing brands, categories, vehicle types, and site settings
 
 **State Management Approach:**
 - Server state managed via TanStack Query
@@ -70,21 +71,24 @@ Preferred communication style: Simple, everyday language.
 - Middleware: JSON parsing, URL encoding, request logging
 
 **Notable Design Decisions:**
-- **In-Memory Storage Currently Active**: The storage layer is abstracted through an interface (`IStorage`), allowing easy migration from `MemStorage` to database-backed storage
+- **PostgreSQL Database Active**: All data (products, brands, categories, vehicle types, cart items, site settings) is stored in PostgreSQL via Neon with session-based cart persistence
 - **Shared Schema**: Database schemas in `/shared` folder accessible to both client and server for type safety
 - **WebSocket for Development**: Neon database uses WebSocket connection in dev mode
+- **Admin Panel**: Complete CRUD interface at `/admin` with tabs for Settings, Products, Brands, Categories, and Vehicle Types
+- **Cyrillic↔Latin Search Normalization**: Server-side search utility handles common Cyrillic/Latin character substitutions (А↔A, В↔B, О↔O, С↔C, etc.)
 
 ### Database Schema
 
 **Current Schema** (from `shared/schema.ts`):
 - **users** table: Basic user authentication (id, username, password)
-
-**Expected Schema** (based on requirements):
-- Products (parts): id, slug, name, brand, sku, description, price_current, price_old, in_stock, quantity, images, category, vehicle_type, created_at
-- Brands: id, name, slug, logo_url
-- Categories: id, name, slug
-- Vehicle Types: id, name, slug
-- Cart/Orders: (implementation pending)
+- **brands** table: Brand data with slug and logo (id, name, slug, logoUrl, productCount)
+- **categories** table: Product categories (id, name, slug)
+- **vehicleTypes** table: Vehicle type classification (id, name, slug)
+- **products** table: Spare parts with full details (id, slug, name, brandId, sku, description, priceCurrentRub, priceOldRub, inStock, quantity, images[], categoryId, vehicleTypeId)
+- **compatibleModels** table: Vehicle compatibility mapping (id, productId, vehicleModel)
+- **cartItems** table: Shopping cart items (id, sessionId, productId, quantity)
+- **cartSessions** table: Session management for carts (id, userId, createdAt, updatedAt)
+- **siteSettings** table: Configurable site settings (id, key, value, description)
 
 **Schema Extension Pattern:**
 - Use Drizzle ORM's `pgTable` for table definitions
