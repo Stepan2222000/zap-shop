@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertProductSchema, insertBrandSchema, insertCompatibleModelSchema, insertCartItemSchema } from "@shared/schema";
+import { insertProductSchema, insertBrandSchema, insertCompatibleModelSchema, insertCartItemSchema, insertSiteSettingSchema } from "@shared/schema";
 import { z } from "zod";
 import { transformProducts } from "./api-helpers";
 import "./types";
@@ -333,6 +333,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error clearing cart:", error);
       res.status(500).json({ error: "Failed to clear cart" });
+    }
+  });
+
+  // Site settings endpoints
+  app.get("/api/settings", async (req, res) => {
+    try {
+      const settings = await storage.getAllSettings();
+      res.json(settings);
+    } catch (error) {
+      console.error("Error fetching settings:", error);
+      res.status(500).json({ error: "Failed to fetch settings" });
+    }
+  });
+
+  app.get("/api/settings/:key", async (req, res) => {
+    try {
+      const setting = await storage.getSetting(req.params.key);
+      if (!setting) {
+        return res.status(404).json({ error: "Setting not found" });
+      }
+      res.json(setting);
+    } catch (error) {
+      console.error("Error fetching setting:", error);
+      res.status(500).json({ error: "Failed to fetch setting" });
+    }
+  });
+
+  app.post("/api/settings", async (req, res) => {
+    try {
+      const validatedData = insertSiteSettingSchema.parse(req.body);
+      const setting = await storage.setSetting(validatedData);
+      res.status(201).json(setting);
+    } catch (error) {
+      console.error("Error saving setting:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid setting data", details: error.errors });
+      }
+      res.status(500).json({ error: "Failed to save setting" });
+    }
+  });
+
+  app.delete("/api/settings/:key", async (req, res) => {
+    try {
+      await storage.deleteSetting(req.params.key);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting setting:", error);
+      res.status(500).json({ error: "Failed to delete setting" });
     }
   });
 

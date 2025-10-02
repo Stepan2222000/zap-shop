@@ -12,6 +12,8 @@ import {
   type CartItem,
   type InsertCartItem,
   type CartSession,
+  type SiteSetting,
+  type InsertSiteSetting,
   users,
   brands,
   categories,
@@ -20,6 +22,7 @@ import {
   compatibleModels,
   cartItems,
   cartSessions,
+  siteSettings,
 } from "@shared/schema";
 import type { ProductWithBrand } from "@shared/types";
 import { db } from "./db";
@@ -77,6 +80,12 @@ export interface IStorage {
   updateCartItemQuantity(id: number, quantity: number): Promise<CartItem | undefined>;
   removeFromCart(id: number): Promise<void>;
   clearCart(sessionId: string): Promise<void>;
+
+  // Site settings methods
+  getAllSettings(): Promise<SiteSetting[]>;
+  getSetting(key: string): Promise<SiteSetting | undefined>;
+  setSetting(setting: InsertSiteSetting): Promise<SiteSetting>;
+  deleteSetting(key: string): Promise<void>;
 }
 
 export class DbStorage implements IStorage {
@@ -343,6 +352,32 @@ export class DbStorage implements IStorage {
 
   async clearCart(sessionId: string): Promise<void> {
     await db.delete(cartItems).where(eq(cartItems.sessionId, sessionId));
+  }
+
+  // Site settings methods
+  async getAllSettings(): Promise<SiteSetting[]> {
+    return db.select().from(siteSettings).orderBy(siteSettings.key);
+  }
+
+  async getSetting(key: string): Promise<SiteSetting | undefined> {
+    const result = await db.select().from(siteSettings).where(eq(siteSettings.key, key));
+    return result[0];
+  }
+
+  async setSetting(setting: InsertSiteSetting): Promise<SiteSetting> {
+    const result = await db
+      .insert(siteSettings)
+      .values({ ...setting, updatedAt: new Date() })
+      .onConflictDoUpdate({
+        target: siteSettings.key,
+        set: { value: setting.value, description: setting.description, updatedAt: new Date() },
+      })
+      .returning();
+    return result[0];
+  }
+
+  async deleteSetting(key: string): Promise<void> {
+    await db.delete(siteSettings).where(eq(siteSettings.key, key));
   }
 }
 
