@@ -110,27 +110,38 @@ export default function Home() {
         <div className="relative mx-auto max-w-7xl px-4 py-20 md:py-32">
           <div className="text-center space-y-10">
             
-            {/* Main Title with Multiple Colors */}
-            <div className="space-y-4">
+            {/* Main Title with Creative Typography */}
+            <div className="space-y-6">
               <div className="inline-flex items-center gap-2 bg-gradient-to-r from-yellow-500/20 via-yellow-400/20 to-orange-500/20 backdrop-blur-md border-2 border-yellow-500/40 px-8 py-3 rounded-full mb-6 animate-float">
                 <CheckCircle2 className="h-5 w-5 text-yellow-400 animate-pulse" />
                 <span className="text-base font-black text-yellow-400 uppercase tracking-wider font-display">100% ОРИГИНАЛЬНЫЕ ЗАПЧАСТИ</span>
                 <Sparkles className="h-5 w-5 text-yellow-400 animate-pulse" />
               </div>
               
-              <h1 className="text-5xl md:text-7xl lg:text-8xl xl:text-9xl font-black leading-none font-display">
-                <span className="block text-transparent bg-clip-text bg-gradient-to-r from-white via-gray-100 to-white">
-                  ПРЕМИУМ
-                </span>
-                <span className="block text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-red-600 to-orange-600 mt-2">
+              <h1 className="text-4xl md:text-6xl lg:text-7xl xl:text-8xl font-black leading-tight font-display">
+                <span className="block text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-yellow-400 to-yellow-500 drop-shadow-[0_0_30px_rgba(255,215,0,0.5)]" style={{letterSpacing: '0.05em'}}>
                   ЗАПЧАСТИ
                 </span>
-                <span className="block text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-blue-500 to-indigo-600 mt-2">
-                  ДЛЯ ТЕХНИКИ
+                <span className="block text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-red-500 to-red-600 mt-3 drop-shadow-[0_0_30px_rgba(255,0,0,0.5)]" style={{letterSpacing: '0.1em'}}>
+                  ДЛЯ ЛЮБОЙ ТЕХНИКИ
                 </span>
               </h1>
-              <p className="text-xl md:text-3xl text-gray-300 font-semibold mt-6 max-w-4xl mx-auto">
-                Мото • Квадро • Водная техника • Снегоходы
+              
+              {/* Price Banner */}
+              <div className="relative inline-block mt-8">
+                <div className="absolute inset-0 bg-gradient-to-r from-green-500 to-emerald-600 blur-xl opacity-60 animate-pulse" />
+                <div className="relative bg-gradient-to-r from-green-500 via-emerald-500 to-green-600 text-white px-10 py-5 rounded-2xl shadow-2xl border-2 border-green-400">
+                  <div className="text-3xl md:text-5xl font-black font-display tracking-wide">
+                    💰 САМЫЕ НИЗКИЕ ЦЕНЫ В РФ
+                  </div>
+                  <div className="text-lg md:text-xl font-bold mt-1 opacity-90">
+                    Прямые поставки от производителей
+                  </div>
+                </div>
+              </div>
+              
+              <p className="text-xl md:text-2xl text-gray-300 font-bold mt-8 max-w-4xl mx-auto tracking-wide">
+                🏍️ Мотоциклы • 🛞 Квадроциклы • 🚤 Водная техника • 🏂 Снегоходы
               </p>
             </div>
             
@@ -374,10 +385,23 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-4">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
             <div>
-              <div className="relative inline-block mb-6">
-                <div className="absolute inset-0 bg-gradient-to-r from-red-600 to-red-700 blur-md opacity-60" />
-                <div className="relative bg-gradient-to-r from-red-600 to-red-700 px-6 py-3 transform skew-x-[-10deg]">
-                  <span className="text-3xl font-black text-white italic font-display">ALL_PARTS</span>
+              <div className="flex items-center gap-3 mb-6">
+                <svg width="50" height="50" viewBox="0 0 40 40" className="drop-shadow-2xl">
+                  <defs>
+                    <linearGradient id="footerLogoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#FF0000" />
+                      <stop offset="50%" stopColor="#FF4444" />
+                      <stop offset="100%" stopColor="#FF6666" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M20 2 L35 11 L35 29 L20 38 L5 29 L5 11 Z" fill="url(#footerLogoGrad)" stroke="#FFD700" strokeWidth="2" />
+                  <text x="20" y="26" textAnchor="middle" fill="white" fontSize="18" fontWeight="900" fontFamily="Oswald">AP</text>
+                </svg>
+                <div className="flex flex-col leading-none">
+                  <span className="text-3xl font-black text-white tracking-tight font-display">
+                    ALL<span className="text-red-500">_</span><span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-500">PARTS</span>
+                  </span>
+                  <span className="text-[9px] text-yellow-400 font-bold tracking-wider uppercase">оригинальные запчасти</span>
                 </div>
               </div>
               <p className="text-gray-400 text-sm leading-relaxed">

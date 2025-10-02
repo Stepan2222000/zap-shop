@@ -40,10 +40,27 @@ export default function Header({ cartItemCount = 0, onSearchClick }: HeaderProps
             <div className="flex items-center gap-8">
               {/* Logo */}
               <Link href="/" data-testid="link-home">
-                <div className="group relative">
-                  <div className="absolute inset-0 bg-gradient-to-r from-red-600 to-red-700 blur-md opacity-60 group-hover:opacity-100 transition-opacity" />
-                  <div className="relative bg-gradient-to-r from-red-600 to-red-700 px-4 py-2 transform skew-x-[-10deg] hover:skew-x-[-15deg] transition-transform">
-                    <span className="text-xl font-black text-white italic tracking-wider">ALL_PARTS</span>
+                <div className="group relative flex items-center gap-2">
+                  {/* Hexagon Icon */}
+                  <div className="relative">
+                    <svg width="40" height="40" viewBox="0 0 40 40" className="drop-shadow-lg">
+                      <defs>
+                        <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#FF0000" />
+                          <stop offset="50%" stopColor="#FF4444" />
+                          <stop offset="100%" stopColor="#FF6666" />
+                        </linearGradient>
+                      </defs>
+                      <path d="M20 2 L35 11 L35 29 L20 38 L5 29 L5 11 Z" fill="url(#logoGrad)" stroke="#FFD700" strokeWidth="2" />
+                      <text x="20" y="26" textAnchor="middle" fill="white" fontSize="18" fontWeight="900" fontFamily="Oswald">AP</text>
+                    </svg>
+                  </div>
+                  {/* Text */}
+                  <div className="flex flex-col leading-none">
+                    <span className="text-2xl font-black text-white tracking-tight font-display" style={{textShadow: '2px 2px 4px rgba(0,0,0,0.5)'}}>
+                      ALL<span className="text-red-500">_</span><span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-500">PARTS</span>
+                    </span>
+                    <span className="text-[8px] text-yellow-400 font-bold tracking-wider uppercase mt-0.5">оригинальные запчасти</span>
                   </div>
                 </div>
               </Link>
