@@ -1,0 +1,130 @@
+# Vehicle Spare Parts E-Commerce Platform
+
+## Overview
+
+This is a Russian-language e-commerce platform specializing in spare parts for vehicles (motorcycles, ATVs/UTVs, watercraft, and automobiles). The MVP focuses on brand-based navigation, comprehensive product filtering, and cart management without checkout/payment functionality.
+
+**Core User Flows:**
+- Brand selection → filtered catalog → product detail → cart
+- SKU/part number search → product results → cart
+- Advanced filtering by brand/category/vehicle type/price/availability
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+
+**Technology Stack:**
+- **Framework**: React 18+ with TypeScript
+- **Routing**: Wouter (lightweight client-side routing)
+- **State Management**: TanStack Query v5 for server state
+- **UI Components**: Shadcn/ui (Radix UI primitives) with Tailwind CSS
+- **Build Tool**: Vite
+
+**Design System:**
+- Based on Material Design principles adapted for e-commerce
+- Custom color palette with professional blue primary (#210 85% 40%)
+- Typography: Inter for UI, Roboto Mono for SKU/part numbers
+- Responsive-first approach with mobile filtering prioritization
+
+**Component Architecture:**
+- Atomic design pattern with reusable UI components in `/client/src/components/ui`
+- Feature-specific components (BrandCard, ProductCard, FilterSidebar, etc.)
+- Page-level components in `/client/src/pages`
+
+**Key Pages:**
+1. **Home** (`/`) - Brand grid selection with search bar
+2. **Parts Catalog** (`/parts`) - Product listing with filters and pagination
+3. **Product Detail** (`/parts/:slug`) - Individual product page
+4. **Cart** (`/cart`) - Shopping cart management (no checkout)
+
+**State Management Approach:**
+- Server state managed via TanStack Query
+- Local UI state via React hooks
+- Cart state currently in component state (can be migrated to context/localStorage)
+
+### Backend Architecture
+
+**Technology Stack:**
+- **Runtime**: Node.js with Express.js
+- **Database**: PostgreSQL via Neon (serverless)
+- **ORM**: Drizzle ORM with Drizzle Kit for migrations
+- **Session Management**: Connect-pg-simple for PostgreSQL-backed sessions
+
+**API Design:**
+- RESTful API with `/api` prefix
+- Centralized route registration in `server/routes.ts`
+- Storage abstraction layer (`server/storage.ts`) - currently in-memory, ready for DB implementation
+
+**Data Layer:**
+- Schema definitions in `shared/schema.ts` (shared between client/server)
+- Drizzle ORM for type-safe database queries
+- Database migrations managed in `/migrations` directory
+
+**Server Structure:**
+- Development: Vite dev server with HMR
+- Production: Static file serving with Express
+- Middleware: JSON parsing, URL encoding, request logging
+
+**Notable Design Decisions:**
+- **In-Memory Storage Currently Active**: The storage layer is abstracted through an interface (`IStorage`), allowing easy migration from `MemStorage` to database-backed storage
+- **Shared Schema**: Database schemas in `/shared` folder accessible to both client and server for type safety
+- **WebSocket for Development**: Neon database uses WebSocket connection in dev mode
+
+### Database Schema
+
+**Current Schema** (from `shared/schema.ts`):
+- **users** table: Basic user authentication (id, username, password)
+
+**Expected Schema** (based on requirements):
+- Products (parts): id, slug, name, brand, sku, description, price_current, price_old, in_stock, quantity, images, category, vehicle_type, created_at
+- Brands: id, name, slug, logo_url
+- Categories: id, name, slug
+- Vehicle Types: id, name, slug
+- Cart/Orders: (implementation pending)
+
+**Schema Extension Pattern:**
+- Use Drizzle ORM's `pgTable` for table definitions
+- Generate Zod schemas with `drizzle-zod` for validation
+- Run migrations via `npm run db:push`
+
+### External Dependencies
+
+**Third-Party UI Libraries:**
+- **Radix UI**: Headless accessible component primitives (accordion, dialog, dropdown, popover, select, etc.)
+- **Lucide React**: Icon library
+- **Tailwind CSS**: Utility-first CSS framework with custom configuration
+- **class-variance-authority**: Type-safe variant styling
+- **cmdk**: Command palette component
+
+**Database & Infrastructure:**
+- **Neon Database**: Serverless PostgreSQL hosting
+- **@neondatabase/serverless**: Neon's serverless driver with WebSocket support
+- **Drizzle ORM**: Type-safe SQL ORM
+- **connect-pg-simple**: PostgreSQL session store for Express
+
+**Development Tools:**
+- **Vite**: Build tool and dev server
+- **tsx**: TypeScript execution for server
+- **esbuild**: Production server bundling
+- **Replit plugins**: Development tooling for Replit environment
+
+**Form & Validation:**
+- **react-hook-form**: Form state management
+- **@hookform/resolvers**: Validation resolver integration
+- **zod**: Schema validation (via drizzle-zod)
+
+**Utilities:**
+- **date-fns**: Date manipulation
+- **clsx** + **tailwind-merge**: Conditional className utilities
+- **wouter**: Lightweight routing library
+
+**Missing Integrations** (to be added):
+- Payment gateway (explicitly excluded from MVP)
+- Image hosting/CDN (currently placeholder images)
+- Search service (currently client-side filtering)
+- Analytics/tracking
+- Email service
