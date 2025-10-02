@@ -148,27 +148,6 @@ export default function Home() {
                 />
               </div>
             </div>
-
-            {/* Quick Categories with Colors */}
-            <div className="flex flex-wrap justify-center gap-3">
-              {[
-                { name: "Фильтры", color: "from-blue-500 to-blue-700" },
-                { name: "Масла", color: "from-yellow-500 to-orange-600" },
-                { name: "Тормоза", color: "from-red-500 to-red-700" },
-                { name: "Ремни", color: "from-gray-600 to-gray-800" },
-                { name: "Цепи", color: "from-purple-500 to-purple-700" },
-                { name: "Свечи", color: "from-green-500 to-green-700" },
-              ].map((cat) => (
-                <Link key={cat.name} href={`/parts?category=${cat.name.toLowerCase()}`}>
-                  <Button 
-                    size="lg"
-                    className={`bg-gradient-to-r ${cat.color} text-white hover:scale-110 transition-all duration-300 font-bold font-display shadow-xl hover:shadow-2xl border-0`}
-                  >
-                    {cat.name}
-                  </Button>
-                </Link>
-              ))}
-            </div>
           </div>
         </div>
       </section>
