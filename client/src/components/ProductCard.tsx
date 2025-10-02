@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ShoppingCart, Check, Star } from "lucide-react";
+import { ShoppingCart, Check, Star, TrendingUp } from "lucide-react";
 import { Link } from "wouter";
 import { useState } from "react";
 
@@ -37,7 +37,8 @@ export default function ProductCard({
   const [justAdded, setJustAdded] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
 
-  const handleAddToCart = () => {
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.preventDefault();
     onAddToCart?.(id);
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 2000);
@@ -46,112 +47,158 @@ export default function ProductCard({
   const discount = priceOldRub ? Math.round((1 - priceCurrentRub / priceOldRub) * 100) : 0;
 
   return (
-    <Card 
-      className="overflow-hidden flex flex-col h-full bg-white hover:shadow-2xl transition-all duration-300 border border-gray-200 hover:border-red-200 transform hover:-translate-y-1" 
-      data-testid={`card-product-${id}`}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      <div className="relative">
-        {dealType === "hot" && (
-          <div className="absolute top-2 left-2 z-10 bg-gradient-to-r from-green-500 to-green-600 text-white px-2 py-1 text-[10px] font-bold uppercase rounded-sm shadow-lg">
-            🔥 HOT DEAL
-          </div>
-        )}
-        {dealType === "free-shipping" && (
-          <div className="absolute top-2 left-2 z-10 bg-gradient-to-r from-orange-500 to-orange-600 text-white px-2 py-1 text-[10px] font-bold uppercase rounded-sm shadow-lg">
-            📦 FREE SHIPPING
-          </div>
-        )}
+    <Link href={`/parts/${slug}`}>
+      <Card 
+        className="group relative overflow-hidden h-[280px] bg-white hover:shadow-2xl transition-all duration-500 border-0 shadow-md hover:-translate-y-2" 
+        data-testid={`card-product-${id}`}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+      >
+        {/* Premium gradient overlay */}
+        <div className={`absolute inset-0 bg-gradient-to-br from-red-600/0 via-transparent to-black/0 opacity-0 group-hover:opacity-5 transition-opacity duration-700 z-10 pointer-events-none`} />
+        
+        {/* Badges */}
+        <div className="absolute top-2 left-2 z-20 flex flex-col gap-1">
+          {dealType === "hot" && (
+            <div className="bg-gradient-to-r from-orange-500 to-red-600 text-white px-2 py-0.5 text-[9px] font-black uppercase rounded-full shadow-lg animate-pulse">
+              🔥 HOT
+            </div>
+          )}
+          {dealType === "free-shipping" && (
+            <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-2 py-0.5 text-[9px] font-black uppercase rounded-full shadow-lg">
+              БЕСПЛАТНАЯ ДОСТАВКА
+            </div>
+          )}
+        </div>
+
         {discount > 0 && (
-          <div className="absolute top-2 right-2 z-10 bg-gradient-to-r from-red-600 to-red-700 text-white px-2 py-1 text-[10px] font-bold rounded-full shadow-lg">
-            -{discount}%
+          <div className="absolute top-2 right-2 z-20">
+            <div className="relative">
+              <div className="absolute inset-0 bg-red-600 rounded-full blur-md opacity-60 animate-pulse" />
+              <div className="relative bg-gradient-to-br from-red-500 to-red-700 text-white px-2 py-1 text-[10px] font-black rounded-full shadow-lg">
+                -{discount}%
+              </div>
+            </div>
           </div>
         )}
-        <Link href={`/parts/${slug}`} className="block aspect-[4/3] bg-gradient-to-br from-gray-50 to-gray-100 p-3 relative overflow-hidden">
-          <div className={`absolute inset-0 bg-gradient-to-br from-red-500/5 to-transparent transition-opacity duration-300 ${isHovered ? 'opacity-100' : 'opacity-0'}`} />
+
+        {/* Image Section */}
+        <div className="relative h-[140px] bg-gradient-to-br from-gray-50 to-white p-3 overflow-hidden">
           {image ? (
             <img
               src={image}
               alt={name}
-              className={`w-full h-full object-contain transition-transform duration-300 ${isHovered ? 'scale-110' : 'scale-100'}`}
+              className={`w-full h-full object-contain transition-all duration-700 ${isHovered ? 'scale-125 rotate-3' : 'scale-100'}`}
               data-testid={`img-product-${id}`}
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center">
-              <div className="text-4xl opacity-20">🛠️</div>
+              <div className="text-5xl opacity-10">⚙️</div>
             </div>
           )}
-        </Link>
-      </div>
+          
+          {/* Quick view overlay on hover */}
+          <div className={`absolute inset-0 bg-black/60 flex items-center justify-center transition-all duration-300 ${isHovered ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+            <Button
+              size="sm"
+              variant="secondary"
+              className="bg-white/90 hover:bg-white text-xs font-bold shadow-lg transform transition-all duration-300"
+              onClick={handleAddToCart}
+              data-testid={`button-quick-add-${id}`}
+            >
+              <ShoppingCart className="h-3 w-3 mr-1" />
+              Быстрая покупка
+            </Button>
+          </div>
+        </div>
 
-      <div className="p-3 flex flex-col gap-2 flex-1">
-        <div className="flex-1">
-          <Link href={`/parts/${slug}`}>
-            <h3 className="font-semibold text-xs line-clamp-2 text-gray-900 hover:text-red-600 transition-colors min-h-8 leading-relaxed">
+        {/* Content Section */}
+        <div className="p-3 flex flex-col h-[140px]">
+          <div className="flex-1">
+            {/* Brand */}
+            <div className="text-[9px] font-bold text-red-600 uppercase tracking-wider mb-1">
+              {brand}
+            </div>
+            
+            {/* Product Name */}
+            <h3 className="font-semibold text-[11px] line-clamp-2 text-gray-900 group-hover:text-red-600 transition-colors leading-tight mb-1">
               {name}
             </h3>
-          </Link>
-          <div className="flex items-center justify-between mt-1">
-            <div className="text-[10px] text-gray-500">
-              {brand} • {sku}
+            
+            {/* SKU & Rating */}
+            <div className="flex items-center justify-between mb-2">
+              <div className="text-[9px] text-gray-500 font-medium">
+                Арт. {sku}
+              </div>
+              <div className="flex items-center gap-0.5">
+                {[...Array(5)].map((_, i) => (
+                  <Star 
+                    key={i} 
+                    className={`h-2 w-2 ${i < Math.floor(rating) ? 'fill-yellow-400 text-yellow-400' : 'fill-gray-200 text-gray-200'}`}
+                  />
+                ))}
+                <span className="text-[8px] text-gray-500 ml-1">({rating})</span>
+              </div>
             </div>
-            <div className="flex items-center gap-0.5">
-              {[...Array(5)].map((_, i) => (
-                <Star 
-                  key={i} 
-                  className={`h-2.5 w-2.5 ${i < Math.floor(rating) ? 'fill-yellow-400 text-yellow-400' : 'fill-gray-200 text-gray-200'}`}
-                />
-              ))}
+          </div>
+
+          {/* Price & Stock Section */}
+          <div className="pt-2 border-t border-gray-100">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-base font-black text-gray-900" data-testid={`text-price-${id}`}>
+                  {priceCurrentRub.toLocaleString('ru-RU')} ₽
+                </span>
+                {priceOldRub && (
+                  <span className="text-[10px] text-gray-400 line-through">
+                    {priceOldRub.toLocaleString('ru-RU')}
+                  </span>
+                )}
+              </div>
+              
+              {inStock ? (
+                <div className="flex items-center gap-1">
+                  <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
+                  <span className="text-[9px] text-green-600 font-bold">В наличии</span>
+                </div>
+              ) : (
+                <span className="text-[9px] text-gray-500">2-3 дня</span>
+              )}
             </div>
+
+            {/* Add to Cart Button */}
+            <Button
+              variant={inStock ? "default" : "secondary"}
+              size="sm"
+              className={`w-full h-7 text-[10px] font-bold ${
+                inStock 
+                  ? 'bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 shadow-md hover:shadow-xl transition-all duration-300 text-white' 
+                  : 'bg-gray-100 hover:bg-gray-200'
+              }`}
+              onClick={handleAddToCart}
+              disabled={!inStock}
+              data-testid={`button-add-to-cart-${id}`}
+            >
+              {justAdded ? (
+                <>
+                  <Check className="h-3 w-3 mr-1 animate-bounce" />
+                  В корзине
+                </>
+              ) : (
+                <>
+                  <ShoppingCart className="h-3 w-3 mr-1" />
+                  В корзину
+                </>
+              )}
+            </Button>
           </div>
         </div>
 
-        <div className="space-y-1.5">
-          <div className="flex items-baseline gap-2">
-            <span className="text-lg font-bold text-gray-900" data-testid={`text-price-${id}`}>
-              {priceCurrentRub.toLocaleString('ru-RU')} ₽
-            </span>
-            {priceOldRub && (
-              <span className="text-xs text-gray-400 line-through">
-                {priceOldRub.toLocaleString('ru-RU')} ₽
-              </span>
-            )}
-          </div>
-
-          <div className="text-[10px]">
-            {inStock ? (
-              <span className="text-green-600 font-semibold flex items-center gap-1">
-                <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
-                В наличии
-              </span>
-            ) : (
-              <span className="text-gray-500">Под заказ 2-3 дня</span>
-            )}
-          </div>
-
-          <Button
-            variant={inStock ? "default" : "secondary"}
-            size="sm"
-            className={`w-full h-8 text-xs font-semibold ${inStock ? 'bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 shadow-md hover:shadow-lg transition-all' : ''}`}
-            onClick={handleAddToCart}
-            disabled={!inStock}
-            data-testid={`button-add-to-cart-${id}`}
-          >
-            {justAdded ? (
-              <>
-                <Check className="h-3 w-3 mr-1" />
-                Добавлено
-              </>
-            ) : (
-              <>
-                <ShoppingCart className="h-3 w-3 mr-1" />
-                В корзину
-              </>
-            )}
-          </Button>
-        </div>
-      </div>
-    </Card>
+        {/* Trending indicator */}
+        {discount > 30 && (
+          <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-red-500 to-transparent opacity-50 animate-pulse" />
+        )}
+      </Card>
+    </Link>
   );
 }
