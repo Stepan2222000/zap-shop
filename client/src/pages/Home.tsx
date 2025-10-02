@@ -110,67 +110,29 @@ export default function Home() {
         <div className="relative mx-auto max-w-7xl px-4 py-20 md:py-32">
           <div className="text-center space-y-10">
             
-            {/* Main Title with Creative Typography */}
+            {/* Main Title - Clean & Simple */}
             <div className="space-y-8">
               {/* Badge */}
-              <div className="inline-flex items-center gap-3 bg-gradient-to-r from-yellow-500/30 via-yellow-400/30 to-orange-500/30 backdrop-blur-xl border-2 border-yellow-400/60 px-10 py-4 rounded-2xl shadow-2xl animate-float">
-                <CheckCircle2 className="h-6 w-6 text-yellow-300 animate-pulse drop-shadow-lg" />
-                <span className="text-lg md:text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 to-yellow-400 uppercase tracking-[0.2em] font-display drop-shadow-lg">
-                  100% ОРИГИНАЛЬНЫЕ ЗАПЧАСТИ
-                </span>
-                <Sparkles className="h-6 w-6 text-yellow-300 animate-pulse drop-shadow-lg" />
+              <div className="inline-flex items-center gap-2 bg-yellow-500/20 border border-yellow-500/40 px-6 py-2 rounded-lg">
+                <CheckCircle2 className="h-4 w-4 text-yellow-400" />
+                <span className="text-sm font-bold text-yellow-400 uppercase tracking-wide">100% ОРИГИНАЛЬНЫЕ ЗАПЧАСТИ</span>
               </div>
               
               {/* Main Headline */}
-              <div className="space-y-4">
-                <h1 className="text-5xl md:text-7xl lg:text-8xl xl:text-9xl font-black leading-[0.9] font-display">
-                  <span className="block text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-blue-400 to-indigo-500 drop-shadow-[0_0_40px_rgba(59,130,246,0.7)]" style={{letterSpacing: '0.02em'}}>
-                    ВСЁ ДЛЯ
-                  </span>
-                  <span className="block text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-orange-500 to-yellow-500 mt-2 drop-shadow-[0_0_40px_rgba(239,68,68,0.7)]" style={{letterSpacing: '0.05em'}}>
-                    ВАШЕЙ ТЕХНИКИ
-                  </span>
-                </h1>
-              </div>
+              <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-white leading-tight font-display">
+                ЗАПЧАСТИ ДЛЯ ЛЮБОЙ ТЕХНИКИ
+              </h1>
               
-              {/* Price Banner - Redesigned */}
-              <div className="relative inline-block mt-10">
-                <div className="absolute -inset-1 bg-gradient-to-r from-emerald-400 via-green-500 to-emerald-600 blur-2xl opacity-75 animate-pulse" />
-                <div className="relative">
-                  <div className="bg-gradient-to-r from-emerald-500 via-green-500 to-emerald-600 px-12 py-6 rounded-3xl shadow-2xl border-4 border-emerald-300/50 backdrop-blur-sm">
-                    <div className="flex items-center justify-center gap-4">
-                      <div className="text-5xl">💰</div>
-                      <div className="text-left">
-                        <div className="text-2xl md:text-4xl font-black text-white font-display tracking-tight drop-shadow-lg">
-                          САМЫЕ НИЗКИЕ ЦЕНЫ РФ
-                        </div>
-                        <div className="text-base md:text-lg font-bold text-emerald-50 mt-1">
-                          Прямые контракты с производителями
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+              {/* Price Banner - Simple */}
+              <div className="inline-block bg-green-600 px-8 py-4 rounded-lg">
+                <div className="text-2xl md:text-3xl font-black text-white font-display">
+                  САМЫЕ НИЗКИЕ ЦЕНЫ В РФ
                 </div>
               </div>
               
-              <div className="flex items-center justify-center gap-8 text-xl md:text-2xl text-gray-200 font-bold mt-10 flex-wrap">
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse" />
-                  <span>Мотоциклы</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
-                  <span>Квадроциклы</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-cyan-500 rounded-full animate-pulse" />
-                  <span>Водная техника</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse" />
-                  <span>Снегоходы</span>
-                </div>
-              </div>
+              <p className="text-lg md:text-xl text-gray-300 font-medium">
+                Мотоциклы • Квадроциклы • Водная техника • Снегоходы
+              </p>
             </div>
             
             {/* Search Bar with Epic Glow */}
@@ -413,45 +375,9 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-4">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
             <div>
-              <div className="flex items-center gap-4 mb-6">
-                <svg width="55" height="55" viewBox="0 0 100 100" className="drop-shadow-2xl">
-                  <defs>
-                    <linearGradient id="footerLogoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#EF4444" />
-                      <stop offset="50%" stopColor="#F97316" />
-                      <stop offset="100%" stopColor="#FBBF24" />
-                    </linearGradient>
-                  </defs>
-                  <circle cx="50" cy="50" r="35" fill="url(#footerLogoGradient)" />
-                  <circle cx="50" cy="50" r="20" fill="#1F2937" />
-                  <circle cx="50" cy="50" r="8" fill="url(#footerLogoGradient)" />
-                  <circle cx="50" cy="50" r="4" fill="#1F2937" />
-                  <path d="M 50 15 L 55 25 L 45 25 Z" fill="url(#footerLogoGradient)" />
-                  <path d="M 85 50 L 75 55 L 75 45 Z" fill="url(#footerLogoGradient)" />
-                  <path d="M 50 85 L 55 75 L 45 75 Z" fill="url(#footerLogoGradient)" />
-                  <path d="M 15 50 L 25 55 L 25 45 Z" fill="url(#footerLogoGradient)" />
-                </svg>
-                <div className="flex flex-col leading-none">
-                  <div className="flex items-baseline gap-0.5">
-                    <span className="text-3xl font-black text-white font-display tracking-tight">
-                      ALL
-                    </span>
-                    <span className="text-3xl font-black text-red-500 font-display">_</span>
-                    <span className="text-3xl font-black font-display tracking-tight" style={{
-                      background: 'linear-gradient(135deg, #EF4444 0%, #F97316 50%, #FBBF24 100%)',
-                      WebkitBackgroundClip: 'text',
-                      WebkitTextFillColor: 'transparent'
-                    }}>
-                      PARTS
-                    </span>
-                  </div>
-                  <span className="text-[10px] font-bold tracking-widest uppercase mt-1" style={{
-                    background: 'linear-gradient(90deg, #FBBF24, #FCD34D)',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent'
-                  }}>
-                    оригинал • гарантия
-                  </span>
+              <div className="mb-6">
+                <div className="bg-red-600 inline-block px-4 py-2 rounded mb-4">
+                  <span className="text-2xl font-black text-white tracking-tight font-display">ALL_PARTS</span>
                 </div>
               </div>
               <p className="text-gray-400 text-sm leading-relaxed">

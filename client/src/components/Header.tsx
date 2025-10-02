@@ -38,67 +38,11 @@ export default function Header({ cartItemCount = 0, onSearchClick }: HeaderProps
         <div className="mx-auto max-w-7xl px-4">
           <div className="flex h-16 items-center justify-between gap-4">
             <div className="flex items-center gap-8">
-              {/* Logo */}
+              {/* Logo - Simple */}
               <Link href="/" data-testid="link-home">
-                <div className="group relative flex items-center gap-3">
-                  {/* Modern Gear Icon */}
-                  <div className="relative">
-                    <div className="absolute inset-0 bg-gradient-to-br from-red-500 to-orange-600 blur-md opacity-60 group-hover:opacity-100 transition-opacity rounded-full" />
-                    <svg width="45" height="45" viewBox="0 0 100 100" className="relative drop-shadow-2xl">
-                      <defs>
-                        <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#EF4444" />
-                          <stop offset="50%" stopColor="#F97316" />
-                          <stop offset="100%" stopColor="#FBBF24" />
-                        </linearGradient>
-                        <filter id="glow">
-                          <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
-                          <feMerge>
-                            <feMergeNode in="coloredBlur"/>
-                            <feMergeNode in="SourceGraphic"/>
-                          </feMerge>
-                        </filter>
-                      </defs>
-                      {/* Gear shape */}
-                      <circle cx="50" cy="50" r="35" fill="url(#logoGradient)" filter="url(#glow)" />
-                      <circle cx="50" cy="50" r="20" fill="#1F2937" />
-                      {/* Center bolt */}
-                      <circle cx="50" cy="50" r="8" fill="url(#logoGradient)" />
-                      <circle cx="50" cy="50" r="4" fill="#1F2937" />
-                      {/* Gear teeth indicators */}
-                      <path d="M 50 15 L 55 25 L 45 25 Z" fill="url(#logoGradient)" />
-                      <path d="M 85 50 L 75 55 L 75 45 Z" fill="url(#logoGradient)" />
-                      <path d="M 50 85 L 55 75 L 45 75 Z" fill="url(#logoGradient)" />
-                      <path d="M 15 50 L 25 55 L 25 45 Z" fill="url(#logoGradient)" />
-                    </svg>
-                  </div>
-                  {/* Text */}
-                  <div className="flex flex-col leading-none group-hover:scale-105 transition-transform">
-                    <div className="flex items-baseline gap-0.5">
-                      <span className="text-2xl font-black font-display tracking-tight" style={{
-                        background: 'linear-gradient(135deg, #FFFFFF 0%, #F3F4F6 100%)',
-                        WebkitBackgroundClip: 'text',
-                        WebkitTextFillColor: 'transparent',
-                        textShadow: '0 2px 10px rgba(255,255,255,0.1)'
-                      }}>
-                        ALL
-                      </span>
-                      <span className="text-2xl font-black text-red-500 font-display">_</span>
-                      <span className="text-2xl font-black font-display tracking-tight" style={{
-                        background: 'linear-gradient(135deg, #EF4444 0%, #F97316 50%, #FBBF24 100%)',
-                        WebkitBackgroundClip: 'text',
-                        WebkitTextFillColor: 'transparent'
-                      }}>
-                        PARTS
-                      </span>
-                    </div>
-                    <span className="text-[9px] font-bold tracking-widest uppercase mt-1" style={{
-                      background: 'linear-gradient(90deg, #FBBF24, #FCD34D)',
-                      WebkitBackgroundClip: 'text',
-                      WebkitTextFillColor: 'transparent'
-                    }}>
-                      оригинал • гарантия
-                    </span>
+                <div className="flex items-center gap-2">
+                  <div className="bg-red-600 px-3 py-1.5 rounded">
+                    <span className="text-xl font-black text-white tracking-tight font-display">ALL_PARTS</span>
                   </div>
                 </div>
               </Link>
