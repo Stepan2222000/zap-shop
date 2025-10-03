@@ -342,8 +342,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const sessionId = req.sessionID;
+      console.log(`[Cart GET] sessionId: ${sessionId}`);
       await storage.getOrCreateCartSession(sessionId);
       const items = await storage.getCartItems(sessionId);
+      console.log(`[Cart GET] Found ${items.length} items for session ${sessionId}`);
       res.json(items);
     } catch (error) {
       console.error("Error fetching cart:", error);
@@ -359,6 +361,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const sessionId = req.sessionID;
+      console.log(`[Cart POST] sessionId: ${sessionId}, productId: ${req.body.productId}`);
       await storage.getOrCreateCartSession(sessionId);
       
       const validatedData = insertCartItemSchema.parse({
@@ -367,6 +370,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       
       const item = await storage.addToCart(validatedData);
+      console.log(`[Cart POST] Added item ${item.id} to session ${sessionId}`);
       res.status(201).json(item);
     } catch (error) {
       console.error("Error adding to cart:", error);
