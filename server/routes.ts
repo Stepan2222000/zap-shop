@@ -246,6 +246,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const brands = await storage.getBrands();
       const brandName = brands.find(b => b.id === product.brandId)?.name || 'Unknown';
       
+      // Get compatible models
+      const compatibleModels = await storage.getCompatibleModelsForProducts([product.id]);
+      
       const { id, brandId, priceCurrentRub, priceOldRub, rating, ...rest } = product;
       const transformed = {
         ...rest,
@@ -254,6 +257,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         priceOldRub: priceOldRub ? parseFloat(priceOldRub) : null,
         rating: rating ? parseFloat(rating) : null,
         brand: brandName,
+        compatibleModels: compatibleModels,
       };
       
       res.json(transformed);
