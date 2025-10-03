@@ -35,15 +35,38 @@ export default function Home() {
       <Header cartItemCount={0} />
       
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-gray-900 via-gray-950 to-gray-900 min-h-[600px]">
-        {/* Animated background */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 min-h-[600px]">
+        {/* Complex animated background */}
         <div className="absolute inset-0">
-          <div className="absolute inset-0 opacity-10" style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
+          {/* Animated gradient mesh */}
+          <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 via-purple-900/20 to-red-900/20" />
+          <div className="absolute inset-0 bg-gradient-to-tl from-cyan-900/10 via-transparent to-indigo-900/10" />
+          
+          {/* Animated grid pattern */}
+          <div className="absolute inset-0 opacity-15 animate-slide" style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3Cpattern id='grid' width='20' height='20' patternUnits='userSpaceOnUse'%3E%3Cpath d='M 20 0 L 0 0 0 20' fill='none' stroke='%234F46E5' stroke-width='0.5' opacity='0.5'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23grid)'/%3E%3C/svg%3E")`
           }} />
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent" />
-          <div className="absolute top-20 left-10 w-72 h-72 bg-blue-600/30 rounded-full filter blur-[150px]" />
-          <div className="absolute bottom-20 right-10 w-96 h-96 bg-blue-500/20 rounded-full filter blur-[180px]" />
+          
+          {/* Hexagonal pattern */}
+          <div className="absolute inset-0 opacity-5" style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='100' height='173.2' viewBox='0 0 100 173.2' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2300D9FF' stroke-width='2'%3E%3Cpolygon points='50,0 93.3,25 93.3,75 50,100 6.7,75 6.7,25'/%3E%3C/g%3E%3C/svg%3E")`,
+            backgroundSize: '200px 346px'
+          }} />
+          
+          {/* Animated light orbs */}
+          <div className="absolute top-10 left-[10%] w-80 h-80 bg-gradient-to-r from-blue-500/30 to-cyan-500/30 rounded-full filter blur-[120px] animate-pulse" style={{ animationDuration: '4s' }} />
+          <div className="absolute top-[30%] right-[15%] w-96 h-96 bg-gradient-to-br from-purple-500/25 to-pink-500/25 rounded-full filter blur-[140px] animate-pulse" style={{ animationDuration: '5s', animationDelay: '1s' }} />
+          <div className="absolute bottom-[20%] left-[20%] w-[28rem] h-[28rem] bg-gradient-to-tr from-indigo-500/20 to-blue-500/20 rounded-full filter blur-[160px] animate-pulse" style={{ animationDuration: '6s', animationDelay: '2s' }} />
+          <div className="absolute bottom-10 right-[10%] w-72 h-72 bg-gradient-to-l from-red-500/20 to-orange-500/20 rounded-full filter blur-[130px] animate-pulse" style={{ animationDuration: '5.5s', animationDelay: '0.5s' }} />
+          
+          {/* Radial gradient overlay */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-60" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.4)_100%)]" />
+          
+          {/* Animated scan line effect */}
+          <div className="absolute inset-0 opacity-10">
+            <div className="absolute w-full h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent animate-scan" />
+          </div>
         </div>
         
         <div className="relative mx-auto max-w-7xl px-4 py-20 md:py-32">

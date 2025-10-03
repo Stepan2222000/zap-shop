@@ -102,7 +102,13 @@ export default {
         },
         slide: {
           "0%": { backgroundPosition: "0 0" },
-          "100%": { backgroundPosition: "20px 20px" },
+          "100%": { backgroundPosition: "100px 100px" },
+        },
+        scan: {
+          "0%, 100%": { top: "0", opacity: "0" },
+          "10%": { opacity: "1" },
+          "50%": { top: "100%", opacity: "1" },
+          "60%": { opacity: "0" },
         },
       },
       animation: {
@@ -110,6 +116,7 @@ export default {
         "accordion-up": "accordion-up 0.2s ease-out",
         shimmer: "shimmer 3s ease-in-out infinite",
         slide: "slide 20s linear infinite",
+        scan: "scan 8s ease-in-out infinite",
       },
     },
   },

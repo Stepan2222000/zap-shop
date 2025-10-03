@@ -29,6 +29,7 @@ Preferred communication style: Simple, everyday language.
 - Custom color palette with professional blue primary (#210 85% 40%)
 - Typography: Inter for UI, Roboto Mono for SKU/part numbers
 - Responsive-first approach with mobile filtering prioritization
+- **Hero Section**: Multi-layered animated background with gradient mesh, glowing orbs (blue/cyan, purple/pink, indigo/blue, red/orange), animated grid pattern, hexagonal SVG overlay, and scan line effect for modern visual appeal
 
 **Component Architecture:**
 - Atomic design pattern with reusable UI components in `/client/src/components/ui`
