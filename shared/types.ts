@@ -20,4 +20,5 @@ export type ProductResponse = Omit<Product, 'priceCurrentRub' | 'priceOldRub' | 
   rating: number | null;
   brand: string; // brandName renamed to brand for ProductCard compatibility
   dealType?: "hot" | "free-shipping" | null;
+  compatibleModels?: CompatibleModel[];
 };
