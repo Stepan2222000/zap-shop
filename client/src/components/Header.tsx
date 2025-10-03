@@ -58,34 +58,34 @@ export default function Header({ cartItemCount = 0 }: HeaderProps) {
               {/* Navigation */}
               <nav className="hidden lg:flex items-center gap-1">
                 <Link href="/" data-testid="link-brands">
-                  <Button variant="ghost" className="text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm">
+                  <a className="px-4 py-2 text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm rounded-md transition-colors cursor-pointer">
                     КАТАЛОГ
-                  </Button>
+                  </a>
                 </Link>
                 <Link href="/parts?vehicleType=5" data-testid="link-moto">
-                  <Button variant="ghost" className="text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm">
+                  <a className="px-4 py-2 text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm rounded-md transition-colors cursor-pointer">
                     МОТО
-                  </Button>
+                  </a>
                 </Link>
                 <Link href="/parts?vehicleType=6" data-testid="link-atv">
-                  <Button variant="ghost" className="text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm">
+                  <a className="px-4 py-2 text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm rounded-md transition-colors cursor-pointer">
                     КВАДРО
-                  </Button>
+                  </a>
                 </Link>
                 <Link href="/parts?vehicleType=7" data-testid="link-water">
-                  <Button variant="ghost" className="text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm">
+                  <a className="px-4 py-2 text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm rounded-md transition-colors cursor-pointer">
                     ВОДНАЯ ТЕХНИКА
-                  </Button>
+                  </a>
                 </Link>
                 <Link href="/parts?vehicleType=8" data-testid="link-snow">
-                  <Button variant="ghost" className="text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm">
+                  <a className="px-4 py-2 text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm rounded-md transition-colors cursor-pointer">
                     СНЕГОХОДЫ
-                  </Button>
+                  </a>
                 </Link>
                 <Link href="/parts" data-testid="link-all-parts">
-                  <Button className="bg-red-600 hover:bg-red-700 text-white font-bold text-xs ml-2">
+                  <a className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold text-xs ml-2 rounded-md transition-colors cursor-pointer inline-block">
                     АКЦИИ
-                  </Button>
+                  </a>
                 </Link>
               </nav>
             </div>
