@@ -93,25 +93,23 @@ export default function Header({ cartItemCount = 0 }: HeaderProps) {
             {/* Actions */}
             <div className="flex items-center gap-2">
               <Link href="/parts" data-testid="link-search">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="text-gray-300 hover:bg-red-900/20 hover:text-white relative group"
+                <button
+                  className="h-9 w-9 flex items-center justify-center text-gray-300 hover:bg-red-900/20 hover:text-white rounded-md transition-colors relative group"
                   data-testid="button-search"
                 >
                   <Search className="h-5 w-5" />
                   <span className="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-[9px] opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
                     Поиск
                   </span>
-                </Button>
+                </button>
               </Link>
 
               <Link href="/cart" data-testid="link-cart">
-                <Button variant="ghost" size="icon" className="relative text-gray-300 hover:bg-red-900/20 hover:text-white group">
+                <button className="h-9 w-9 flex items-center justify-center text-gray-300 hover:bg-red-900/20 hover:text-white rounded-md transition-colors relative group">
                   <ShoppingCart className="h-5 w-5" />
                   {cartItemCount > 0 && (
                     <Badge
-                      className="absolute -right-2 -top-2 h-5 min-w-5 px-1 flex items-center justify-center text-[10px] bg-gradient-to-r from-red-500 to-red-600 text-white border-0 font-bold"
+                      className="absolute -right-1 -top-1 h-4 min-w-4 px-1 flex items-center justify-center text-[9px] bg-gradient-to-r from-red-500 to-red-600 text-white border-0 font-bold"
                       data-testid="badge-cart-count"
                     >
                       {cartItemCount}
@@ -120,7 +118,7 @@ export default function Header({ cartItemCount = 0 }: HeaderProps) {
                   <span className="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-[9px] opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
                     Корзина
                   </span>
-                </Button>
+                </button>
               </Link>
 
               <ThemeToggle />
