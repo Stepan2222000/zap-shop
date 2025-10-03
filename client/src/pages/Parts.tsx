@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import Header from "@/components/Header";
 import FilterSidebar from "@/components/FilterSidebar";
 import ProductCard from "@/components/ProductCard";
@@ -16,6 +18,8 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { SlidersHorizontal, Grid3x3, List, ChevronLeft, ChevronRight } from "lucide-react";
 
 export default function Parts() {
+  const [location] = useLocation();
+  
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
   const [selectedVehicleTypes, setSelectedVehicleTypes] = useState<string[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
@@ -25,149 +29,98 @@ export default function Parts() {
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("relevance");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 20;
 
-  const mockProducts = [
-    {
-      id: "1",
-      slug: "yamaha-filter-278003041",
-      name: "Масляный фильтр Yamaha для двигателя YZF-R1 2015-2023",
-      brand: "Yamaha",
-      sku: "278003041",
-      priceCurrentRub: 1250,
-      priceOldRub: 1500,
-      inStock: true,
-      dealType: "hot" as const,
-      rating: 4.8,
+  // Fetch brands
+  const { data: brandsData } = useQuery<Array<{ id: number; name: string; slug: string; productCount?: number }>>({
+    queryKey: ["/api/brands"],
+  });
+
+  // Fetch categories
+  const { data: categoriesData } = useQuery<Array<{ id: number; name: string; slug: string }>>({
+    queryKey: ["/api/categories"],
+  });
+
+  // Fetch vehicle types
+  const { data: vehicleTypesData } = useQuery<Array<{ id: number; name: string; slug: string }>>({
+    queryKey: ["/api/vehicle-types"],
+  });
+
+  // Parse and apply URL parameters when location changes
+  useEffect(() => {
+    const urlParams = new URLSearchParams(location.split('?')[1] || '');
+    const vehicleType = urlParams.get('vehicleType');
+    
+    if (vehicleType) {
+      setSelectedVehicleTypes([vehicleType]);
+    }
+  }, [location, vehicleTypesData]);
+
+  // Build query parameters for products API
+  const buildQueryParams = () => {
+    const params = new URLSearchParams();
+    
+    // Convert selected brand slugs to IDs
+    if (selectedBrands.length > 0 && brandsData) {
+      const brandIds = selectedBrands
+        .map(slug => brandsData.find(b => b.slug === slug)?.id)
+        .filter(id => id !== undefined);
+      if (brandIds.length > 0) {
+        params.append('brandId', brandIds[0].toString()); // API supports single brandId
+      }
+    }
+
+    // Convert selected vehicle type slugs to IDs
+    if (selectedVehicleTypes.length > 0 && vehicleTypesData) {
+      const vehicleTypeIds = selectedVehicleTypes
+        .map(slug => vehicleTypesData.find(vt => vt.id.toString() === slug)?.id)
+        .filter(id => id !== undefined);
+      if (vehicleTypeIds.length > 0) {
+        params.append('vehicleTypeId', vehicleTypeIds[0].toString());
+      }
+    }
+
+    // Convert selected category slugs to IDs
+    if (selectedCategories.length > 0 && categoriesData) {
+      const categoryIds = selectedCategories
+        .map(slug => categoriesData.find(c => c.slug === slug)?.id)
+        .filter(id => id !== undefined);
+      if (categoryIds.length > 0) {
+        params.append('categoryId', categoryIds[0].toString());
+      }
+    }
+
+    if (minPrice) params.append('minPrice', minPrice);
+    if (maxPrice) params.append('maxPrice', maxPrice);
+    if (inStock) params.append('inStock', 'true');
+    
+    params.append('limit', itemsPerPage.toString());
+    params.append('offset', ((currentPage - 1) * itemsPerPage).toString());
+
+    return params.toString();
+  };
+
+  // Fetch products with filters
+  const { data: productsResponse, isLoading } = useQuery<{ products: any[]; total: number }>({
+    queryKey: ["/api/products", buildQueryParams()],
+    queryFn: async () => {
+      const params = buildQueryParams();
+      const response = await fetch(`/api/products?${params}`);
+      if (!response.ok) throw new Error('Failed to fetch products');
+      return response.json();
     },
-    {
-      id: "2",
-      slug: "honda-brake-pad-45022",
-      name: "Тормозные колодки Honda CBR задние оригинал",
-      brand: "Honda",
-      sku: "45022-K01",
-      priceCurrentRub: 3200,
-      inStock: true,
-      dealType: "free-shipping" as const,
-      rating: 4.5,
-    },
-    {
-      id: "3",
-      slug: "polaris-belt-3211",
-      name: "Ремень вариатора Polaris RZR 1000 усиленный Kevlar",
-      brand: "Polaris",
-      sku: "3211154",
-      priceCurrentRub: 5800,
-      priceOldRub: 8900,
-      inStock: false,
-      dealType: null,
-      rating: 4.9,
-    },
-    {
-      id: "4",
-      slug: "sea-doo-impeller-267000636",
-      name: "Импеллер Sea-Doo GTX 260 оригинальный",
-      brand: "Sea-Doo",
-      sku: "267000636",
-      priceCurrentRub: 12500,
-      priceOldRub: 14000,
-      inStock: true,
-      dealType: "hot" as const,
-      rating: 5.0,
-    },
-    {
-      id: "5",
-      slug: "kawasaki-spark-plug-92070",
-      name: "Свечи зажигания Kawasaki NGK (комплект 4 шт)",
-      brand: "Kawasaki",
-      sku: "92070-0055",
-      priceCurrentRub: 890,
-      priceOldRub: 1200,
-      inStock: true,
-      dealType: null,
-      rating: 4.6,
-    },
-    {
-      id: "6",
-      slug: "suzuki-air-filter-13780",
-      name: "Воздушный фильтр Suzuki GSX-R K&N Performance",
-      brand: "Suzuki",
-      sku: "13780-77E00",
-      priceCurrentRub: 2100,
-      inStock: true,
-      dealType: "free-shipping" as const,
-      rating: 4.7,
-    },
-    {
-      id: "7",
-      slug: "can-am-clutch-kit",
-      name: "Комплект сцепления Can-Am Outlander 1000 Heavy Duty",
-      brand: "Can-Am",
-      sku: "420685920",
-      priceCurrentRub: 18900,
-      priceOldRub: 22000,
-      inStock: true,
-      dealType: "hot" as const,
-      rating: 4.9,
-    },
-    {
-      id: "8",
-      slug: "arctic-cat-track",
-      name: "Гусеница Arctic Cat Bearcat 570 усиленная",
-      brand: "Arctic Cat",
-      sku: "0627-082",
-      priceCurrentRub: 45000,
-      priceOldRub: 52000,
-      inStock: false,
-      dealType: null,
-      rating: 4.4,
-    },
-    {
-      id: "9",
-      slug: "yamaha-piston-kit",
-      name: "Поршневая группа Yamaha YZ250F Vertex",
-      brand: "Yamaha",
-      sku: "YAM-250F-V",
-      priceCurrentRub: 7800,
-      priceOldRub: 9500,
-      inStock: true,
-      dealType: "hot" as const,
-      rating: 4.8,
-    },
-    {
-      id: "10",
-      slug: "honda-chain-520",
-      name: "Цепь привода Honda DID 520VX3 Gold усиленная",
-      brand: "Honda",
-      sku: "520VX3-120",
-      priceCurrentRub: 4200,
-      inStock: true,
-      dealType: null,
-      rating: 4.9,
-    },
-    {
-      id: "11",
-      slug: "sea-doo-spark-plug",
-      name: "Свечи зажигания Sea-Doo Spark NGK оригинал",
-      brand: "Sea-Doo",
-      sku: "SD-NGK-01",
-      priceCurrentRub: 650,
-      priceOldRub: 850,
-      inStock: true,
-      dealType: "free-shipping" as const,
-      rating: 4.7,
-    },
-    {
-      id: "12",
-      slug: "polaris-wheel-bearing",
-      name: "Подшипник ступицы Polaris RZR All Balls Racing",
-      brand: "Polaris",
-      sku: "AB-25-1628",
-      priceCurrentRub: 3400,
-      inStock: true,
-      dealType: null,
-      rating: 4.6,
-    },
-  ];
+  });
+
+  const products = productsResponse?.products || [];
+  const totalProducts = productsResponse?.total || 0;
+  const totalPages = Math.ceil(totalProducts / itemsPerPage);
+
+  // Fetch cart count
+  const { data: cartData } = useQuery<any[]>({
+    queryKey: ["/api/cart"],
+  });
+  const cartItemCount = cartData?.reduce((sum, item) => sum + item.quantity, 0) || 0;
 
   const handleClearFilters = () => {
     setSelectedBrands([]);
@@ -176,36 +129,38 @@ export default function Parts() {
     setInStock(false);
     setMinPrice("");
     setMaxPrice("");
+    setCurrentPage(1);
   };
+
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedBrands, selectedVehicleTypes, selectedCategories, inStock, minPrice, maxPrice]);
+
+  // Transform data for FilterSidebar
+  const brandOptions = brandsData?.map(b => ({
+    value: b.slug,
+    label: b.name,
+    count: b.productCount,
+  })) || [];
+
+  const vehicleTypeOptions = vehicleTypesData?.map(vt => ({
+    value: vt.id.toString(),
+    label: vt.name,
+    count: undefined,
+  })) || [];
+
+  const categoryOptions = categoriesData?.map(c => ({
+    value: c.slug,
+    label: c.name,
+    count: undefined,
+  })) || [];
 
   const filterSidebar = (
     <FilterSidebar
-      brands={[
-        { value: "yamaha", label: "Yamaha", count: 1256 },
-        { value: "honda", label: "Honda", count: 1142 },
-        { value: "polaris", label: "Polaris", count: 986 },
-        { value: "sea-doo", label: "Sea-Doo", count: 872 },
-        { value: "kawasaki", label: "Kawasaki", count: 764 },
-        { value: "suzuki", label: "Suzuki", count: 643 },
-        { value: "can-am", label: "Can-Am", count: 521 },
-        { value: "arctic-cat", label: "Arctic Cat", count: 413 },
-      ]}
-      vehicleTypes={[
-        { value: "moto", label: "Мотоциклы", count: 2341 },
-        { value: "atv", label: "Квадроциклы", count: 1896 },
-        { value: "water", label: "Водная техника", count: 1562 },
-        { value: "snow", label: "Снегоходы", count: 982 },
-        { value: "utv", label: "UTV/SxS", count: 873 },
-      ]}
-      categories={[
-        { value: "engine", label: "Двигатель", count: 1234 },
-        { value: "suspension", label: "Подвеска", count: 892 },
-        { value: "electrical", label: "Электрика", count: 673 },
-        { value: "body", label: "Кузов", count: 541 },
-        { value: "brakes", label: "Тормоза", count: 482 },
-        { value: "filters", label: "Фильтры", count: 423 },
-        { value: "drivetrain", label: "Трансмиссия", count: 387 },
-      ]}
+      brands={brandOptions}
+      vehicleTypes={vehicleTypeOptions}
+      categories={categoryOptions}
       selectedBrands={selectedBrands}
       selectedVehicleTypes={selectedVehicleTypes}
       selectedCategories={selectedCategories}
@@ -241,12 +196,12 @@ export default function Parts() {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
-      <Header cartItemCount={2} />
+    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white dark:from-gray-950 dark:to-gray-900">
+      <Header cartItemCount={cartItemCount} />
 
       <main>
         {/* Breadcrumbs & Search Bar */}
-        <div className="bg-white border-b shadow-sm">
+        <div className="bg-white dark:bg-gray-900 border-b shadow-sm">
           <div className="mx-auto max-w-7xl px-4 py-4">
             <Breadcrumbs
               items={[
@@ -278,7 +233,7 @@ export default function Parts() {
             {/* Products Section */}
             <div className="flex-1 min-w-0">
               {/* Toolbar */}
-              <div className="bg-white rounded-lg shadow-sm p-4 mb-6">
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4 mb-6">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <Sheet>
@@ -294,13 +249,15 @@ export default function Parts() {
                     </Sheet>
                     
                     <div className="text-sm">
-                      <span className="text-gray-500">Найдено:</span>
-                      <span className="font-bold text-gray-900 ml-1">48,362 товара</span>
+                      <span className="text-gray-500 dark:text-gray-400">Найдено:</span>
+                      <span className="font-bold text-gray-900 dark:text-white ml-1">
+                        {totalProducts.toLocaleString('ru-RU')} товара
+                      </span>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <div className="hidden md:flex items-center gap-1 bg-gray-100 rounded-lg p-1">
+                    <div className="hidden md:flex items-center gap-1 bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
                       <Button
                         variant={viewMode === "grid" ? "default" : "ghost"}
                         size="icon"
@@ -320,7 +277,7 @@ export default function Parts() {
                     </div>
 
                     <Select value={sortBy} onValueChange={setSortBy}>
-                      <SelectTrigger className="w-48 bg-white" data-testid="select-sort">
+                      <SelectTrigger className="w-48 bg-white dark:bg-gray-800" data-testid="select-sort">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -337,44 +294,114 @@ export default function Parts() {
               </div>
 
               {/* Products Grid */}
-              <div className={`grid ${viewMode === "grid" ? "grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5" : "grid-cols-1"} gap-4`}>
-                {mockProducts.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    {...product}
-                    onAddToCart={(id) => console.log("Add to cart:", id)}
-                  />
-                ))}
-              </div>
+              {isLoading ? (
+                <div className="text-center py-12">
+                  <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-red-600"></div>
+                  <p className="mt-4 text-gray-600 dark:text-gray-400">Загрузка товаров...</p>
+                </div>
+              ) : products.length === 0 ? (
+                <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-lg">
+                  <p className="text-gray-600 dark:text-gray-400">Товары не найдены</p>
+                  <Button onClick={handleClearFilters} className="mt-4">
+                    Сбросить фильтры
+                  </Button>
+                </div>
+              ) : (
+                <div className={`grid ${viewMode === "grid" ? "grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5" : "grid-cols-1"} gap-4`}>
+                  {products.map((product: any) => (
+                    <ProductCard
+                      key={product.id}
+                      {...product}
+                      onAddToCart={(id) => console.log("Add to cart:", id)}
+                    />
+                  ))}
+                </div>
+              )}
 
               {/* Pagination */}
-              <div className="mt-8 bg-white rounded-lg shadow-sm p-4">
-                <div className="flex items-center justify-between">
-                  <div className="text-sm text-gray-600">
-                    Показано <span className="font-semibold">1-12</span> из <span className="font-semibold">48,362</span> товаров
-                  </div>
-                  
-                  <div className="flex items-center gap-2">
-                    <Button variant="outline" disabled size="sm">
-                      <ChevronLeft className="h-4 w-4" />
-                      Назад
-                    </Button>
-                    
-                    <div className="flex items-center gap-1">
-                      <Button size="sm" className="bg-red-600 text-white hover:bg-red-700">1</Button>
-                      <Button variant="outline" size="sm">2</Button>
-                      <Button variant="outline" size="sm">3</Button>
-                      <span className="px-2 text-gray-500">...</span>
-                      <Button variant="outline" size="sm">2,342</Button>
+              {totalPages > 1 && (
+                <div className="mt-8 bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="text-sm text-gray-600 dark:text-gray-400">
+                      Показано <span className="font-semibold">{((currentPage - 1) * itemsPerPage) + 1}-{Math.min(currentPage * itemsPerPage, totalProducts)}</span> из <span className="font-semibold">{totalProducts.toLocaleString('ru-RU')}</span> товаров
                     </div>
                     
-                    <Button variant="outline" size="sm">
-                      Вперед
-                      <ChevronRight className="h-4 w-4" />
-                    </Button>
+                    <div className="flex items-center gap-2">
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        disabled={currentPage === 1}
+                        onClick={() => setCurrentPage(currentPage - 1)}
+                      >
+                        <ChevronLeft className="h-4 w-4" />
+                        Назад
+                      </Button>
+                      
+                      <div className="flex items-center gap-1">
+                        {currentPage > 2 && (
+                          <>
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => setCurrentPage(1)}
+                            >
+                              1
+                            </Button>
+                            {currentPage > 3 && <span className="px-2 text-gray-500">...</span>}
+                          </>
+                        )}
+                        
+                        {currentPage > 1 && (
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => setCurrentPage(currentPage - 1)}
+                          >
+                            {currentPage - 1}
+                          </Button>
+                        )}
+                        
+                        <Button size="sm" className="bg-red-600 text-white hover:bg-red-700">
+                          {currentPage}
+                        </Button>
+                        
+                        {currentPage < totalPages && (
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => setCurrentPage(currentPage + 1)}
+                          >
+                            {currentPage + 1}
+                          </Button>
+                        )}
+                        
+                        {currentPage < totalPages - 1 && (
+                          <>
+                            {currentPage < totalPages - 2 && <span className="px-2 text-gray-500">...</span>}
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => setCurrentPage(totalPages)}
+                            >
+                              {totalPages}
+                            </Button>
+                          </>
+                        )}
+                      </div>
+                      
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        disabled={currentPage === totalPages}
+                        onClick={() => setCurrentPage(currentPage + 1)}
+                      >
+                        Вперед
+                        <ChevronRight className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
         </div>

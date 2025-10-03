@@ -37,10 +37,21 @@ Preferred communication style: Simple, everyday language.
 
 **Key Pages:**
 1. **Home** (`/`) - Brand grid selection with search bar
-2. **Parts Catalog** (`/parts`) - Product listing with filters and pagination
+2. **Parts Catalog** (`/parts`) - Product listing with comprehensive filters (brand, vehicle type, category, price, availability) and pagination
 3. **Product Detail** (`/parts/:slug`) - Individual product page
 4. **Cart** (`/cart`) - Shopping cart management (no checkout)
 5. **Admin Panel** (`/admin`) - Complete CRUD interface for managing brands, categories, vehicle types, and site settings
+
+**Filtering System:**
+- **FilterSidebar Component**: Accordion-based filter panel with multiple categories
+  - Brand filters with product counts
+  - Vehicle type filters (Мотоциклы, Квадроциклы, Водная техника, Снегоходы)
+  - Category filters (Фильтры, Масла, Тормоза, Ремни, Цепи, etc.)
+  - Price range filters (min/max in RUB)
+  - Availability filter (in stock only)
+- **URL Parameter Support**: Filters can be pre-applied via URL params (e.g., `/parts?vehicleType=5`)
+- **Header Navigation Integration**: Navigation links in header automatically apply vehicle type filters
+- **Real-time Updates**: Products reload dynamically when filters change via TanStack Query
 
 **State Management Approach:**
 - Server state managed via TanStack Query
