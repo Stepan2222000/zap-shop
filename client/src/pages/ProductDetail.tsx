@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useRoute } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { Button } from "@/components/ui/button";
@@ -8,19 +10,54 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Minus, Plus, ShoppingCart, Truck, RotateCcw } from "lucide-react";
-import type { Product } from "@shared/schema";
+import type { ProductResponse } from "@shared/types";
 
 export default function ProductDetail() {
   const [, params] = useRoute("/parts/:slug");
   const slug = params?.slug || "";
+  const { toast } = useToast();
   
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState(0);
 
-  const { data: product, isLoading } = useQuery<Product>({
+  const { data: product, isLoading } = useQuery<ProductResponse>({
     queryKey: ["/api/products", slug],
     enabled: !!slug,
   });
+
+  const { data: cartData } = useQuery<any[]>({
+    queryKey: ["/api/cart"],
+  });
+  const cartItemCount = cartData?.reduce((sum, item) => sum + item.quantity, 0) || 0;
+
+  const addToCartMutation = useMutation({
+    mutationFn: async (data: { productId: number; quantity: number }) =>
+      apiRequest("POST", "/api/cart", data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
+      toast({
+        title: "Товар добавлен в корзину",
+        description: `Количество: ${quantity} шт`,
+      });
+      setQuantity(1);
+    },
+    onError: () => {
+      toast({
+        title: "Ошибка",
+        description: "Не удалось добавить товар в корзину",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleAddToCart = () => {
+    if (product) {
+      addToCartMutation.mutate({
+        productId: parseInt(product.id),
+        quantity,
+      });
+    }
+  };
 
   const handleQuantityChange = (newQuantity: number) => {
     if (product && newQuantity >= 1 && newQuantity <= (product.quantityAvailable || 1)) {
@@ -31,7 +68,7 @@ export default function ProductDetail() {
   if (isLoading) {
     return (
       <div className="min-h-screen flex flex-col bg-background">
-        <Header cartItemCount={0} />
+        <Header cartItemCount={cartItemCount} />
         <main className="flex-1 flex items-center justify-center">
           <p>Загрузка...</p>
         </main>
@@ -42,7 +79,7 @@ export default function ProductDetail() {
   if (!product) {
     return (
       <div className="min-h-screen flex flex-col bg-background">
-        <Header cartItemCount={0} />
+        <Header cartItemCount={cartItemCount} />
         <main className="flex-1 flex items-center justify-center">
           <p>Товар не найден</p>
         </main>
@@ -52,7 +89,7 @@ export default function ProductDetail() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <Header cartItemCount={2} />
+      <Header cartItemCount={cartItemCount} />
 
       <main className="flex-1">
         <div className="mx-auto max-w-7xl px-4 py-6">
@@ -103,7 +140,7 @@ export default function ProductDetail() {
                 <Badge variant={product.inStock ? "default" : "secondary"}>
                   {product.inStock ? "В наличии" : "Под заказ"}
                 </Badge>
-                {product.inStock && product.quantityAvailable <= 10 && (
+                {product.inStock && product.quantityAvailable !== null && product.quantityAvailable <= 10 && (
                   <span className="text-sm text-orange-600">
                     Осталось {product.quantityAvailable} шт
                   </span>
@@ -146,14 +183,14 @@ export default function ProductDetail() {
                       }
                       className="w-20 text-center"
                       min="1"
-                      max={product.quantityAvailable}
+                      max={product.quantityAvailable || undefined}
                       data-testid="input-quantity"
                     />
                     <Button
                       variant="outline"
                       size="icon"
                       onClick={() => handleQuantityChange(quantity + 1)}
-                      disabled={quantity >= product.quantityAvailable}
+                      disabled={quantity >= (product.quantityAvailable || 999)}
                       data-testid="button-increase-quantity"
                     >
                       <Plus className="h-4 w-4" />
@@ -164,12 +201,12 @@ export default function ProductDetail() {
                 <Button
                   size="lg"
                   className="w-full"
-                  disabled={!product.inStock}
-                  onClick={() => console.log("Add to cart:", quantity)}
+                  disabled={!product.inStock || addToCartMutation.isPending}
+                  onClick={handleAddToCart}
                   data-testid="button-add-to-cart"
                 >
                   <ShoppingCart className="h-5 w-5 mr-2" />
-                  Добавить в корзину
+                  {addToCartMutation.isPending ? "Добавление..." : "Добавить в корзину"}
                 </Button>
 
                 <div className="grid grid-cols-2 gap-4 text-sm">
