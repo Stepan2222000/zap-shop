@@ -10,7 +10,7 @@ export default function ThemeToggle() {
       variant="ghost"
       size="icon"
       onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-      className="hover-elevate active-elevate-2"
+      className="text-gray-300 hover:bg-red-900/20 hover:text-white"
       data-testid="button-theme-toggle"
     >
       {theme === "light" ? (

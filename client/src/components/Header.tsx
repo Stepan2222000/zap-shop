@@ -133,7 +133,7 @@ export default function Header({ cartItemCount = 0, onSearchClick }: HeaderProps
                   <ShoppingCart className="h-5 w-5" />
                   {cartItemCount > 0 && (
                     <Badge
-                      className="absolute -right-2 -top-2 h-5 min-w-5 px-1 flex items-center justify-center text-[10px] bg-gradient-to-r from-red-500 to-red-600 text-white border-0 font-bold animate-pulse"
+                      className="absolute -right-2 -top-2 h-5 min-w-5 px-1 flex items-center justify-center text-[10px] bg-gradient-to-r from-red-500 to-red-600 text-white border-0 font-bold"
                       data-testid="badge-cart-count"
                     >
                       {cartItemCount}
@@ -145,9 +145,7 @@ export default function Header({ cartItemCount = 0, onSearchClick }: HeaderProps
                 </Button>
               </Link>
 
-              <div className="text-gray-300">
-                <ThemeToggle />
-              </div>
+              <ThemeToggle />
 
               <Button
                 variant="ghost"
