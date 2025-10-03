@@ -515,12 +515,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       for (const externalBrand of externalBrands) {
         const existingBrand = await storage.getBrandBySlug(externalBrand.slug);
         if (existingBrand) {
-          const externalIndex = externalBrands.indexOf(externalBrand);
-          brandIdMapping.set(externalIndex + 1, existingBrand.id);
+          brandIdMapping.set(externalBrand.externalId, existingBrand.id);
         } else {
-          const newBrand = await storage.createBrand(externalBrand);
-          const externalIndex = externalBrands.indexOf(externalBrand);
-          brandIdMapping.set(externalIndex + 1, newBrand.id);
+          const { externalId, ...brandData } = externalBrand;
+          const newBrand = await storage.createBrand(brandData);
+          brandIdMapping.set(externalId, newBrand.id);
           brandsImported++;
         }
       }
@@ -532,12 +531,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       for (const externalCategory of externalCategories) {
         const existingCategory = (await storage.getCategories()).find(c => c.slug === externalCategory.slug);
         if (existingCategory) {
-          const externalIndex = externalCategories.indexOf(externalCategory);
-          categoryIdMapping.set(externalIndex + 1, existingCategory.id);
+          categoryIdMapping.set(externalCategory.externalId, existingCategory.id);
         } else {
-          const newCategory = await storage.createCategory(externalCategory);
-          const externalIndex = externalCategories.indexOf(externalCategory);
-          categoryIdMapping.set(externalIndex + 1, newCategory.id);
+          const { externalId, ...categoryData } = externalCategory;
+          const newCategory = await storage.createCategory(categoryData);
+          categoryIdMapping.set(externalId, newCategory.id);
           categoriesImported++;
         }
       }
@@ -549,12 +547,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       for (const externalVehicleType of externalVehicleTypes) {
         const existingVehicleType = (await storage.getVehicleTypes()).find(vt => vt.slug === externalVehicleType.slug);
         if (existingVehicleType) {
-          const externalIndex = externalVehicleTypes.indexOf(externalVehicleType);
-          vehicleTypeIdMapping.set(externalIndex + 1, existingVehicleType.id);
+          vehicleTypeIdMapping.set(externalVehicleType.externalId, existingVehicleType.id);
         } else {
-          const newVehicleType = await storage.createVehicleType(externalVehicleType);
-          const externalIndex = externalVehicleTypes.indexOf(externalVehicleType);
-          vehicleTypeIdMapping.set(externalIndex + 1, newVehicleType.id);
+          const { externalId, ...vehicleTypeData } = externalVehicleType;
+          const newVehicleType = await storage.createVehicleType(vehicleTypeData);
+          vehicleTypeIdMapping.set(externalId, newVehicleType.id);
           vehicleTypesImported++;
         }
       }

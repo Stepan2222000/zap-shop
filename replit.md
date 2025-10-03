@@ -41,7 +41,7 @@ Preferred communication style: Simple, everyday language.
 2. **Parts Catalog** (`/parts`) - Product listing with comprehensive filters (brand, vehicle type, category, price, availability) and pagination
 3. **Product Detail** (`/parts/:slug`) - Individual product page
 4. **Cart** (`/cart`) - Shopping cart management (no checkout)
-5. **Admin Panel** (`/admin`) - Complete CRUD interface for managing brands, categories, vehicle types, and site settings
+5. **Admin Panel** (`/admin`) - Complete CRUD interface for managing brands, categories, vehicle types, site settings, and external database synchronization
 
 **Filtering System:**
 - **FilterSidebar Component**: Accordion-based filter panel with multiple categories
@@ -86,7 +86,13 @@ Preferred communication style: Simple, everyday language.
 - **PostgreSQL Database Active**: All data (products, brands, categories, vehicle types, cart items, site settings) is stored in PostgreSQL via Neon with session-based cart persistence
 - **Shared Schema**: Database schemas in `/shared` folder accessible to both client and server for type safety
 - **WebSocket for Development**: Neon database uses WebSocket connection in dev mode
-- **Admin Panel**: Complete CRUD interface at `/admin` with tabs for Settings, Products, Brands, Categories, and Vehicle Types
+- **Admin Panel**: Complete CRUD interface at `/admin` with tabs for Settings, Synchronization, Products, Brands, Categories, and Vehicle Types
+- **External Database Sync**: Admin panel supports connecting to external PostgreSQL database and syncing products/brands/categories/vehicle types (server/external-db.ts)
+  - Connection string stored securely in siteSettings
+  - Test connection before sync
+  - Automatic ID mapping between external and internal databases
+  - Updates existing products or creates new ones based on slug
+  - Supports images as text[] URLs and sku as text[] or text
 - **Cyrillic↔Latin Search Normalization**: Server-side search utility handles common Cyrillic/Latin character substitutions (А↔A, В↔B, О↔O, С↔C, etc.)
 
 ### Database Schema

@@ -29,7 +29,11 @@ export async function testExternalConnection(): Promise<boolean> {
   }
 }
 
-export async function fetchExternalBrands(): Promise<InsertBrand[]> {
+interface ExternalBrand extends InsertBrand {
+  externalId: number;
+}
+
+export async function fetchExternalBrands(): Promise<ExternalBrand[]> {
   if (!externalDbUrl) {
     throw new Error("External database URL not configured");
   }
@@ -39,6 +43,7 @@ export async function fetchExternalBrands(): Promise<InsertBrand[]> {
   try {
     const result = await sql`
       SELECT 
+        id,
         name,
         logo_url,
         LOWER(REGEXP_REPLACE(name, '[^a-zA-Z0-9]+', '-', 'g')) as slug
@@ -46,6 +51,7 @@ export async function fetchExternalBrands(): Promise<InsertBrand[]> {
     `;
     
     return result.map(row => ({
+      externalId: Number(row.id),
       name: row.name,
       slug: row.slug,
       logoUrl: row.logo_url || null,
@@ -56,7 +62,11 @@ export async function fetchExternalBrands(): Promise<InsertBrand[]> {
   }
 }
 
-export async function fetchExternalCategories(): Promise<InsertCategory[]> {
+interface ExternalCategory extends InsertCategory {
+  externalId: number;
+}
+
+export async function fetchExternalCategories(): Promise<ExternalCategory[]> {
   if (!externalDbUrl) {
     throw new Error("External database URL not configured");
   }
@@ -66,12 +76,14 @@ export async function fetchExternalCategories(): Promise<InsertCategory[]> {
   try {
     const result = await sql`
       SELECT 
+        id,
         name,
         LOWER(REGEXP_REPLACE(name, '[^a-zA-Z0-9]+', '-', 'g')) as slug
       FROM categories
     `;
     
     return result.map(row => ({
+      externalId: Number(row.id),
       name: row.name,
       slug: row.slug,
     }));
@@ -81,7 +93,11 @@ export async function fetchExternalCategories(): Promise<InsertCategory[]> {
   }
 }
 
-export async function fetchExternalVehicleTypes(): Promise<InsertVehicleType[]> {
+interface ExternalVehicleType extends InsertVehicleType {
+  externalId: number;
+}
+
+export async function fetchExternalVehicleTypes(): Promise<ExternalVehicleType[]> {
   if (!externalDbUrl) {
     throw new Error("External database URL not configured");
   }
@@ -91,12 +107,14 @@ export async function fetchExternalVehicleTypes(): Promise<InsertVehicleType[]> 
   try {
     const result = await sql`
       SELECT 
+        id,
         name,
         LOWER(REGEXP_REPLACE(name, '[^a-zA-Z0-9]+', '-', 'g')) as slug
       FROM vehicle_types
     `;
     
     return result.map(row => ({
+      externalId: Number(row.id),
       name: row.name,
       slug: row.slug,
     }));
