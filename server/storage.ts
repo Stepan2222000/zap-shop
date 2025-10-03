@@ -28,7 +28,7 @@ import {
 } from "@shared/schema";
 import type { ProductWithBrand } from "@shared/types";
 import { db } from "./db";
-import { eq, and, or, sql, ilike, desc } from "drizzle-orm";
+import { eq, and, or, sql, ilike, desc, inArray } from "drizzle-orm";
 import { normalizeForSearch } from "./search-utils";
 
 export interface IStorage {
@@ -315,6 +315,13 @@ export class DbStorage implements IStorage {
   // Compatible models methods
   async getCompatibleModels(productId: number): Promise<CompatibleModel[]> {
     return db.select().from(compatibleModels).where(eq(compatibleModels.productId, productId));
+  }
+
+  async getCompatibleModelsForProducts(productIds: number[]): Promise<CompatibleModel[]> {
+    if (productIds.length === 0) return [];
+    return db.select().from(compatibleModels)
+      .where(inArray(compatibleModels.productId, productIds))
+      .orderBy(compatibleModels.productId);
   }
 
   async createCompatibleModel(model: InsertCompatibleModel): Promise<CompatibleModel> {

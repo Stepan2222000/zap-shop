@@ -33,17 +33,19 @@ export async function transformProducts(
   brandsMap: Map<number, string>,
   includeCompatibleModels: boolean = false
 ): Promise<ProductResponse[]> {
-  // If we need compatible models, fetch them for all products at once
+  // If we need compatible models, fetch them for all products in a single query
   let compatibleModelsMap: Map<number, CompatibleModel[]> = new Map();
   
   if (includeCompatibleModels && products.length > 0) {
     const productIds = products.map(p => p.id);
-    const allCompatibleModels = await Promise.all(
-      productIds.map(id => storage.getCompatibleModels(id))
-    );
+    const allCompatibleModels = await storage.getCompatibleModelsForProducts(productIds);
     
-    productIds.forEach((id, index) => {
-      compatibleModelsMap.set(id, allCompatibleModels[index]);
+    // Group compatible models by product ID
+    allCompatibleModels.forEach(model => {
+      if (!compatibleModelsMap.has(model.productId)) {
+        compatibleModelsMap.set(model.productId, []);
+      }
+      compatibleModelsMap.get(model.productId)!.push(model);
     });
   }
   
