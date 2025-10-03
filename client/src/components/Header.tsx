@@ -1,15 +1,14 @@
 import { Link } from "wouter";
-import { ShoppingCart, Search, User, Menu, Phone, Heart, MapPin } from "lucide-react";
+import { ShoppingCart, Search, Menu, Phone, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import ThemeToggle from "@/components/ThemeToggle";
 
 interface HeaderProps {
   cartItemCount?: number;
-  onSearchClick?: () => void;
 }
 
-export default function Header({ cartItemCount = 0, onSearchClick }: HeaderProps) {
+export default function Header({ cartItemCount = 0 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-50">
       {/* Top Bar */}
@@ -93,40 +92,19 @@ export default function Header({ cartItemCount = 0, onSearchClick }: HeaderProps
 
             {/* Actions */}
             <div className="flex items-center gap-2">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={onSearchClick}
-                className="text-gray-300 hover:bg-red-900/20 hover:text-white relative group"
-                data-testid="button-search"
-              >
-                <Search className="h-5 w-5" />
-                <span className="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-[9px] opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-                  Поиск
-                </span>
-              </Button>
-
-              <Button
-                variant="ghost"
-                size="icon"
-                className="text-gray-300 hover:bg-red-900/20 hover:text-white relative group"
-              >
-                <Heart className="h-5 w-5" />
-                <span className="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-[9px] opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-                  Избранное
-                </span>
-              </Button>
-
-              <Button
-                variant="ghost"
-                size="icon"
-                className="text-gray-300 hover:bg-red-900/20 hover:text-white relative group"
-              >
-                <User className="h-5 w-5" />
-                <span className="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-[9px] opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-                  Профиль
-                </span>
-              </Button>
+              <Link href="/parts" data-testid="link-search">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-gray-300 hover:bg-red-900/20 hover:text-white relative group"
+                  data-testid="button-search"
+                >
+                  <Search className="h-5 w-5" />
+                  <span className="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-[9px] opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                    Поиск
+                  </span>
+                </Button>
+              </Link>
 
               <Link href="/cart" data-testid="link-cart">
                 <Button variant="ghost" size="icon" className="relative text-gray-300 hover:bg-red-900/20 hover:text-white group">
