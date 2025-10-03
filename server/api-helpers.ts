@@ -1,5 +1,6 @@
-import type { Product, Brand } from "@shared/schema";
+import type { Product, Brand, CompatibleModel } from "@shared/schema";
 import type { ProductResponse } from "@shared/types";
+import { storage } from "./storage";
 
 /**
  * Transform database product to API response format
@@ -29,8 +30,23 @@ export async function transformProduct(
  */
 export async function transformProducts(
   products: Product[],
-  brandsMap: Map<number, string>
+  brandsMap: Map<number, string>,
+  includeCompatibleModels: boolean = false
 ): Promise<ProductResponse[]> {
+  // If we need compatible models, fetch them for all products at once
+  let compatibleModelsMap: Map<number, CompatibleModel[]> = new Map();
+  
+  if (includeCompatibleModels && products.length > 0) {
+    const productIds = products.map(p => p.id);
+    const allCompatibleModels = await Promise.all(
+      productIds.map(id => storage.getCompatibleModels(id))
+    );
+    
+    productIds.forEach((id, index) => {
+      compatibleModelsMap.set(id, allCompatibleModels[index]);
+    });
+  }
+  
   return products.map(product => ({
     id: String(product.id),
     slug: product.slug,
@@ -48,5 +64,6 @@ export async function transformProducts(
     rating: product.rating ? parseFloat(product.rating) : null,
     brand: brandsMap.get(product.brandId) || 'Unknown',
     createdAt: product.createdAt,
+    compatibleModels: includeCompatibleModels ? compatibleModelsMap.get(product.id) : undefined,
   }));
 }

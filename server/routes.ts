@@ -184,7 +184,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const brandsData = await storage.getBrands();
       const brandsMap = new Map(brandsData.map(b => [b.id, b.name]));
       
-      const transformedProducts = await transformProducts(result.products, brandsMap);
+      const transformedProducts = await transformProducts(result.products, brandsMap, true);
       
       res.json({
         products: transformedProducts,
@@ -205,7 +205,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const brandsData = await storage.getBrands();
       const brandsMap = new Map(brandsData.map(b => [b.id, b.name]));
       
-      const transformedProducts = await transformProducts(products, brandsMap);
+      const transformedProducts = await transformProducts(products, brandsMap, true);
       res.json(transformedProducts);
     } catch (error) {
       console.error("Error fetching featured products:", error);
@@ -227,7 +227,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const brandsData = await storage.getBrands();
       const brandsMap = new Map(brandsData.map(b => [b.id, b.name]));
       
-      const transformedProducts = await transformProducts(products, brandsMap);
+      const transformedProducts = await transformProducts(products, brandsMap, true);
       res.json(transformedProducts);
     } catch (error) {
       console.error("Error searching products:", error);
