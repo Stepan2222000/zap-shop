@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "wouter";
-import { ChevronRight, Truck, Shield, CreditCard, Zap, Phone, Award, Package, Clock, Percent, Star, TrendingUp, ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
+import { ChevronRight, Truck, Shield, CreditCard, Zap, Phone, Award, Package, Clock, Percent, Star, TrendingUp, ArrowRight, CheckCircle2, Sparkles, Settings } from "lucide-react";
 import type { Brand } from "@shared/schema";
 import type { ProductResponse } from "@shared/types";
 
@@ -387,8 +387,21 @@ export default function Home() {
           
           <div className="border-t border-gray-800 pt-8">
             <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-              <div className="text-gray-400 text-sm">
-                © 2025 ALL_PARTS. Все права защищены.
+              <div className="flex items-center gap-4">
+                <div className="text-gray-400 text-sm">
+                  © 2025 ALL_PARTS. Все права защищены.
+                </div>
+                <Link href="/admin">
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="text-gray-500 hover:text-gray-300 h-8"
+                    data-testid="link-admin"
+                  >
+                    <Settings className="h-3 w-3 mr-1" />
+                    Админ
+                  </Button>
+                </Link>
               </div>
               <div className="flex items-center gap-2">
                 <Badge className="bg-yellow-500 text-black font-bold border-0">
