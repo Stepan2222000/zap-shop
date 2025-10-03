@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 import Header from "@/components/Header";
 import FilterSidebar from "@/components/FilterSidebar";
@@ -19,6 +21,7 @@ import { SlidersHorizontal, Grid3x3, List, ChevronLeft, ChevronRight } from "luc
 
 export default function Parts() {
   const [location] = useLocation();
+  const { toast } = useToast();
   
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
   const [selectedVehicleTypes, setSelectedVehicleTypes] = useState<string[]>([]);
@@ -121,6 +124,32 @@ export default function Parts() {
     queryKey: ["/api/cart"],
   });
   const cartItemCount = cartData?.reduce((sum, item) => sum + item.quantity, 0) || 0;
+
+  const addToCartMutation = useMutation({
+    mutationFn: async (data: { productId: number; quantity: number }) =>
+      apiRequest("POST", "/api/cart", data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
+      toast({
+        title: "Товар добавлен в корзину",
+        description: "Товар успешно добавлен",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Ошибка",
+        description: "Не удалось добавить товар в корзину",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleAddToCart = (productId: string) => {
+    addToCartMutation.mutate({
+      productId: parseInt(productId),
+      quantity: 1,
+    });
+  };
 
   const handleClearFilters = () => {
     setSelectedBrands([]);
@@ -312,7 +341,7 @@ export default function Parts() {
                     <ProductCard
                       key={product.id}
                       {...product}
-                      onAddToCart={(id) => console.log("Add to cart:", id)}
+                      onAddToCart={handleAddToCart}
                     />
                   ))}
                 </div>

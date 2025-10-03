@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import SearchBar from "@/components/SearchBar";
 import BrandCard from "@/components/BrandCard";
@@ -14,6 +16,7 @@ import type { ProductResponse } from "@shared/types";
 
 export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
+  const { toast } = useToast();
 
   // Fetch brands
   const { data: brands = [], isLoading: brandsLoading } = useQuery<Brand[]>({
@@ -25,6 +28,38 @@ export default function Home() {
     queryKey: ['/api/products/featured'],
   });
 
+  // Fetch cart count
+  const { data: cartData } = useQuery<any[]>({
+    queryKey: ["/api/cart"],
+  });
+  const cartItemCount = cartData?.reduce((sum, item) => sum + item.quantity, 0) || 0;
+
+  const addToCartMutation = useMutation({
+    mutationFn: async (data: { productId: number; quantity: number }) =>
+      apiRequest("POST", "/api/cart", data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
+      toast({
+        title: "Товар добавлен в корзину",
+        description: "Товар успешно добавлен",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Ошибка",
+        description: "Не удалось добавить товар в корзину",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleAddToCart = (productId: string) => {
+    addToCartMutation.mutate({
+      productId: parseInt(productId),
+      quantity: 1,
+    });
+  };
+
   const handleSearch = (value: string) => {
     console.log("Search:", value);
     window.location.href = `/parts?search=${encodeURIComponent(value)}`;
@@ -32,7 +67,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header cartItemCount={0} />
+      <Header cartItemCount={cartItemCount} />
       
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 min-h-[600px]">
@@ -243,7 +278,7 @@ export default function Home() {
                 <ProductCard
                   key={product.id}
                   {...product}
-                  onAddToCart={(id) => console.log("Add to cart:", id)}
+                  onAddToCart={handleAddToCart}
                 />
               ))}
             </div>
