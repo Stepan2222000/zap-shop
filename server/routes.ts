@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { insertProductSchema, insertBrandSchema, insertCompatibleModelSchema, insertCartItemSchema, insertSiteSettingSchema, insertCategorySchema, insertVehicleTypeSchema } from "@shared/schema";
 import { z } from "zod";
 import { transformProducts } from "./api-helpers";
+import { setExternalDbUrl, testExternalConnection, fetchExternalBrands, fetchExternalCategories, fetchExternalVehicleTypes, fetchExternalProducts } from "./external-db";
 import "./types";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -459,6 +460,184 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting setting:", error);
       res.status(500).json({ error: "Failed to delete setting" });
+    }
+  });
+
+  // Sync endpoints
+  app.post("/api/sync/test-connection", async (req, res) => {
+    try {
+      // Load external DB URL from settings
+      const externalDbSetting = await storage.getSetting("external_db_url");
+      if (!externalDbSetting?.value) {
+        return res.status(400).json({ error: "External database URL not configured" });
+      }
+
+      setExternalDbUrl(externalDbSetting.value);
+      await testExternalConnection();
+      
+      res.json({ success: true, message: "Successfully connected to external database" });
+    } catch (error) {
+      console.error("Connection test error:", error);
+      res.status(500).json({ 
+        error: "Connection failed", 
+        message: error instanceof Error ? error.message : "Unknown error" 
+      });
+    }
+  });
+
+  app.post("/api/sync/products", async (req, res) => {
+    try {
+      // Load external DB URL from settings
+      const externalDbSetting = await storage.getSetting("external_db_url");
+      if (!externalDbSetting?.value) {
+        return res.status(400).json({ error: "External database URL not configured" });
+      }
+
+      setExternalDbUrl(externalDbSetting.value);
+
+      // Fetch data from external database
+      console.log("Fetching brands from external DB...");
+      const externalBrands = await fetchExternalBrands();
+      
+      console.log("Fetching categories from external DB...");
+      const externalCategories = await fetchExternalCategories();
+      
+      console.log("Fetching vehicle types from external DB...");
+      const externalVehicleTypes = await fetchExternalVehicleTypes();
+      
+      console.log("Fetching products from external DB...");
+      const externalProducts = await fetchExternalProducts();
+
+      // Import brands and create mapping
+      const brandIdMapping = new Map<number, number>();
+      let brandsImported = 0;
+      
+      for (const externalBrand of externalBrands) {
+        const existingBrand = await storage.getBrandBySlug(externalBrand.slug);
+        if (existingBrand) {
+          const externalIndex = externalBrands.indexOf(externalBrand);
+          brandIdMapping.set(externalIndex + 1, existingBrand.id);
+        } else {
+          const newBrand = await storage.createBrand(externalBrand);
+          const externalIndex = externalBrands.indexOf(externalBrand);
+          brandIdMapping.set(externalIndex + 1, newBrand.id);
+          brandsImported++;
+        }
+      }
+
+      // Import categories and create mapping
+      const categoryIdMapping = new Map<number, number>();
+      let categoriesImported = 0;
+      
+      for (const externalCategory of externalCategories) {
+        const existingCategory = (await storage.getCategories()).find(c => c.slug === externalCategory.slug);
+        if (existingCategory) {
+          const externalIndex = externalCategories.indexOf(externalCategory);
+          categoryIdMapping.set(externalIndex + 1, existingCategory.id);
+        } else {
+          const newCategory = await storage.createCategory(externalCategory);
+          const externalIndex = externalCategories.indexOf(externalCategory);
+          categoryIdMapping.set(externalIndex + 1, newCategory.id);
+          categoriesImported++;
+        }
+      }
+
+      // Import vehicle types and create mapping
+      const vehicleTypeIdMapping = new Map<number, number>();
+      let vehicleTypesImported = 0;
+      
+      for (const externalVehicleType of externalVehicleTypes) {
+        const existingVehicleType = (await storage.getVehicleTypes()).find(vt => vt.slug === externalVehicleType.slug);
+        if (existingVehicleType) {
+          const externalIndex = externalVehicleTypes.indexOf(externalVehicleType);
+          vehicleTypeIdMapping.set(externalIndex + 1, existingVehicleType.id);
+        } else {
+          const newVehicleType = await storage.createVehicleType(externalVehicleType);
+          const externalIndex = externalVehicleTypes.indexOf(externalVehicleType);
+          vehicleTypeIdMapping.set(externalIndex + 1, newVehicleType.id);
+          vehicleTypesImported++;
+        }
+      }
+
+      // Import products
+      let productsImported = 0;
+      
+      for (const externalProduct of externalProducts) {
+        // Generate slug from name
+        const slug = externalProduct.name.toLowerCase()
+          .replace(/[^a-z0-9\s-]/g, '')
+          .replace(/\s+/g, '-');
+
+        // Map IDs from external to internal
+        const brandId = brandIdMapping.get(externalProduct.brand_id);
+        if (!brandId) {
+          console.warn(`Brand ID ${externalProduct.brand_id} not found for product: ${externalProduct.name}`);
+          continue;
+        }
+
+        const categoryId = externalProduct.category_id 
+          ? categoryIdMapping.get(externalProduct.category_id) 
+          : null;
+        
+        const vehicleTypeId = externalProduct.vehicle_type_id 
+          ? vehicleTypeIdMapping.get(externalProduct.vehicle_type_id) 
+          : null;
+
+        // Ensure sku is array
+        const skuArray = Array.isArray(externalProduct.sku) 
+          ? externalProduct.sku 
+          : [externalProduct.sku];
+
+        // Check if product already exists by slug
+        const existingProduct = await storage.getProductBySlug(slug);
+        
+        if (existingProduct) {
+          // Update existing product
+          await storage.updateProduct(existingProduct.id, {
+            name: externalProduct.name,
+            sku: skuArray,
+            priceCurrentRub: externalProduct.price.toString(),
+            descriptionShort: externalProduct.description,
+            brandId,
+            categoryId,
+            vehicleTypeId,
+            images: externalProduct.images,
+            inStock: externalProduct.in_stock,
+            quantityAvailable: externalProduct.quantity_available || null,
+          });
+        } else {
+          // Create new product
+          await storage.createProduct({
+            name: externalProduct.name,
+            slug,
+            sku: skuArray,
+            priceCurrentRub: externalProduct.price.toString(),
+            descriptionShort: externalProduct.description,
+            brandId,
+            categoryId,
+            vehicleTypeId,
+            images: externalProduct.images,
+            inStock: externalProduct.in_stock,
+            quantityAvailable: externalProduct.quantity_available || undefined,
+          });
+          productsImported++;
+        }
+      }
+
+      res.json({
+        success: true,
+        brandsImported,
+        categoriesImported,
+        vehicleTypesImported,
+        productsImported,
+        totalProducts: externalProducts.length,
+      });
+    } catch (error) {
+      console.error("Sync error:", error);
+      res.status(500).json({ 
+        error: "Sync failed", 
+        message: error instanceof Error ? error.message : "Unknown error" 
+      });
     }
   });
 

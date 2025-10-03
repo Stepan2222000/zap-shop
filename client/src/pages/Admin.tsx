@@ -9,7 +9,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
-import { Plus, Edit, Trash2, Save, X } from "lucide-react";
+import { Plus, Edit, Trash2, Save, X, Database, RefreshCw } from "lucide-react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -29,8 +29,9 @@ export default function Admin() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5 lg:w-auto" data-testid="tabs-admin">
+          <TabsList className="grid w-full grid-cols-6 lg:w-auto" data-testid="tabs-admin">
             <TabsTrigger value="settings" data-testid="tab-settings">Настройки</TabsTrigger>
+            <TabsTrigger value="sync" data-testid="tab-sync">Синхронизация</TabsTrigger>
             <TabsTrigger value="products" data-testid="tab-products">Товары</TabsTrigger>
             <TabsTrigger value="brands" data-testid="tab-brands">Бренды</TabsTrigger>
             <TabsTrigger value="categories" data-testid="tab-categories">Категории</TabsTrigger>
@@ -39,6 +40,10 @@ export default function Admin() {
 
           <TabsContent value="settings">
             <SettingsTab />
+          </TabsContent>
+
+          <TabsContent value="sync">
+            <SyncTab />
           </TabsContent>
 
           <TabsContent value="products">
@@ -273,6 +278,205 @@ function SettingItem({
   );
 }
 
+function SyncTab() {
+  const { toast } = useToast();
+  const [externalDbUrl, setExternalDbUrl] = useState("");
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [syncResult, setSyncResult] = useState<any>(null);
+
+  const { data: settings = [] } = useQuery<SiteSetting[]>({
+    queryKey: ["/api/settings"],
+  });
+
+  const externalDbSetting = settings.find(s => s.key === "external_db_url");
+
+  const saveExternalDbMutation = useMutation({
+    mutationFn: async (url: string) => {
+      return await apiRequest("POST", "/api/settings", {
+        key: "external_db_url",
+        value: url,
+        description: "Connection string для внешней PostgreSQL базы данных"
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/settings"] });
+      toast({ title: "Connection string сохранен" });
+    },
+    onError: () => {
+      toast({ title: "Ошибка сохранения", variant: "destructive" });
+    },
+  });
+
+  const testConnectionMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest("POST", "/api/sync/test-connection", {});
+    },
+    onSuccess: (data: any) => {
+      toast({ 
+        title: "Подключение успешно", 
+        description: data.message || "База данных доступна" 
+      });
+    },
+    onError: (error: any) => {
+      toast({ 
+        title: "Ошибка подключения", 
+        description: error.message || "Не удалось подключиться к БД",
+        variant: "destructive" 
+      });
+    },
+  });
+
+  const syncProductsMutation = useMutation({
+    mutationFn: async () => {
+      setIsSyncing(true);
+      setSyncResult(null);
+      return await apiRequest("POST", "/api/sync/products", {});
+    },
+    onSuccess: (data: any) => {
+      setIsSyncing(false);
+      setSyncResult(data);
+      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/brands"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/vehicle-types"] });
+      toast({ 
+        title: "Синхронизация завершена", 
+        description: `Импортировано товаров: ${data.productsImported || 0}` 
+      });
+    },
+    onError: (error: any) => {
+      setIsSyncing(false);
+      toast({ 
+        title: "Ошибка синхронизации", 
+        description: error.message || "Не удалось синхронизировать товары",
+        variant: "destructive" 
+      });
+    },
+  });
+
+  const handleSaveConnectionString = () => {
+    if (!externalDbUrl.trim()) {
+      toast({ title: "Введите connection string", variant: "destructive" });
+      return;
+    }
+    saveExternalDbMutation.mutate(externalDbUrl);
+  };
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-2">
+            <Database className="w-6 h-6 text-primary" />
+            <div>
+              <CardTitle>Подключение к внешней базе данных</CardTitle>
+              <CardDescription>
+                Настройте подключение к вашей локальной PostgreSQL базе данных для синхронизации товаров
+              </CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="external-db-url">PostgreSQL Connection String</Label>
+            <Input
+              id="external-db-url"
+              data-testid="input-external-db-url"
+              type="password"
+              placeholder="postgresql://user:password@localhost:5432/database"
+              value={externalDbUrl || externalDbSetting?.value || ""}
+              onChange={(e) => setExternalDbUrl(e.target.value)}
+              className="font-mono text-sm"
+            />
+            <p className="text-sm text-muted-foreground">
+              Формат: postgresql://username:password@host:port/database
+            </p>
+          </div>
+          
+          <div className="flex gap-2">
+            <Button 
+              onClick={handleSaveConnectionString}
+              disabled={saveExternalDbMutation.isPending}
+              data-testid="button-save-connection"
+            >
+              <Save className="w-4 h-4 mr-2" />
+              {saveExternalDbMutation.isPending ? "Сохранение..." : "Сохранить"}
+            </Button>
+            
+            <Button 
+              variant="outline"
+              onClick={() => testConnectionMutation.mutate()}
+              disabled={!externalDbSetting?.value || testConnectionMutation.isPending}
+              data-testid="button-test-connection"
+            >
+              <Database className="w-4 h-4 mr-2" />
+              {testConnectionMutation.isPending ? "Проверка..." : "Проверить подключение"}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-2">
+            <RefreshCw className="w-6 h-6 text-primary" />
+            <div>
+              <CardTitle>Синхронизация товаров</CardTitle>
+              <CardDescription>
+                Импортируйте товары из внешней базы данных в каталог сайта
+              </CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-2">
+            <h4 className="font-semibold text-blue-900">Требования к структуре внешней БД:</h4>
+            <ul className="text-sm text-blue-800 space-y-1 list-disc list-inside">
+              <li>Таблица <code className="bg-blue-100 px-1">products</code> с полями: name, sku, price, description, brand_id, category_id, vehicle_type_id, images, in_stock, quantity_available</li>
+              <li>Таблица <code className="bg-blue-100 px-1">brands</code> с полями: name, logo_url</li>
+              <li>Таблица <code className="bg-blue-100 px-1">categories</code> с полем: name</li>
+              <li>Таблица <code className="bg-blue-100 px-1">vehicle_types</code> с полем: name</li>
+              <li>Поле images должно быть массивом URL (text[])</li>
+              <li>Поле sku может быть массивом артикулов (text[]) или одним значением (text)</li>
+            </ul>
+          </div>
+
+          <Button 
+            onClick={() => syncProductsMutation.mutate()}
+            disabled={!externalDbSetting?.value || isSyncing}
+            className="w-full"
+            size="lg"
+            data-testid="button-sync-products"
+          >
+            <RefreshCw className={`w-5 h-5 mr-2 ${isSyncing ? 'animate-spin' : ''}`} />
+            {isSyncing ? "Синхронизация..." : "Начать синхронизацию"}
+          </Button>
+
+          {syncResult && (
+            <div className="bg-green-50 border border-green-200 rounded-lg p-4 space-y-2">
+              <h4 className="font-semibold text-green-900">Результаты синхронизации:</h4>
+              <div className="grid grid-cols-2 gap-2 text-sm">
+                <div className="text-green-800">
+                  <span className="font-medium">Товаров:</span> {syncResult.productsImported || 0}
+                </div>
+                <div className="text-green-800">
+                  <span className="font-medium">Брендов:</span> {syncResult.brandsImported || 0}
+                </div>
+                <div className="text-green-800">
+                  <span className="font-medium">Категорий:</span> {syncResult.categoriesImported || 0}
+                </div>
+                <div className="text-green-800">
+                  <span className="font-medium">Типов ТС:</span> {syncResult.vehicleTypesImported || 0}
+                </div>
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
 function ProductsTab() {
   const { toast } = useToast();
   const [showForm, setShowForm] = useState(false);
@@ -445,9 +649,9 @@ function ProductForm({
         },
   });
 
-  // @ts-expect-error - useFieldArray type inference issue with array schema
   const { fields, append, remove } = useFieldArray({
     control: form.control,
+    // @ts-ignore - useFieldArray type inference issue with array schema
     name: "sku",
   });
 
