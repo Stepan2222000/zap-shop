@@ -63,18 +63,26 @@ export default function Header({ cartItemCount = 0, onSearchClick }: HeaderProps
                     КАТАЛОГ
                   </Button>
                 </Link>
-                <Button variant="ghost" className="text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm">
-                  МОТО
-                </Button>
-                <Button variant="ghost" className="text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm">
-                  КВАДРО
-                </Button>
-                <Button variant="ghost" className="text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm">
-                  ВОДНАЯ ТЕХНИКА
-                </Button>
-                <Button variant="ghost" className="text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm">
-                  СНЕГОХОДЫ
-                </Button>
+                <Link href="/parts?vehicleType=5" data-testid="link-moto">
+                  <Button variant="ghost" className="text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm">
+                    МОТО
+                  </Button>
+                </Link>
+                <Link href="/parts?vehicleType=6" data-testid="link-atv">
+                  <Button variant="ghost" className="text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm">
+                    КВАДРО
+                  </Button>
+                </Link>
+                <Link href="/parts?vehicleType=7" data-testid="link-water">
+                  <Button variant="ghost" className="text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm">
+                    ВОДНАЯ ТЕХНИКА
+                  </Button>
+                </Link>
+                <Link href="/parts?vehicleType=8" data-testid="link-snow">
+                  <Button variant="ghost" className="text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm">
+                    СНЕГОХОДЫ
+                  </Button>
+                </Link>
                 <Link href="/parts" data-testid="link-all-parts">
                   <Button className="bg-red-600 hover:bg-red-700 text-white font-bold text-xs ml-2">
                     АКЦИИ

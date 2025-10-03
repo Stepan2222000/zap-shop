@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ShoppingCart, Check, Star, TrendingUp } from "lucide-react";
+import { ShoppingCart, Check } from "lucide-react";
 import { Link } from "wouter";
 import { useState } from "react";
 
@@ -125,19 +125,10 @@ export default function ProductCard({
               {name}
             </h3>
             
-            {/* SKU & Rating */}
-            <div className="flex items-center justify-between mb-2">
+            {/* SKU */}
+            <div className="mb-2">
               <div className="text-[9px] text-gray-500 font-medium line-clamp-1">
                 Арт. {Array.isArray(sku) ? sku.join(", ") : sku}
-              </div>
-              <div className="flex items-center gap-0.5">
-                {[...Array(5)].map((_, i) => (
-                  <Star 
-                    key={i} 
-                    className={`h-2 w-2 ${i < Math.floor(rating || 0) ? 'fill-yellow-400 text-yellow-400' : 'fill-gray-200 text-gray-200'}`}
-                  />
-                ))}
-                <span className="text-[8px] text-gray-500 ml-1">({rating || 0})</span>
               </div>
             </div>
           </div>
