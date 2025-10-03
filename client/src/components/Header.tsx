@@ -11,9 +11,13 @@ interface HeaderProps {
 export default function Header({ cartItemCount = 0 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-50">
-      {/* Top Bar with gradient */}
-      <div className="bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 text-gray-300 text-xs py-2.5 border-b border-red-900/30 backdrop-blur-sm">
-        <div className="mx-auto max-w-7xl px-4">
+      {/* Top Bar with animated gradient */}
+      <div className="relative bg-gradient-to-r from-gray-900 via-red-950/20 to-gray-900 text-gray-300 text-xs py-2.5 border-b border-red-500/30 backdrop-blur-sm overflow-hidden">
+        {/* Animated background pattern */}
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute inset-0 bg-[linear-gradient(45deg,transparent_25%,rgba(239,68,68,0.1)_25%,rgba(239,68,68,0.1)_50%,transparent_50%,transparent_75%,rgba(239,68,68,0.1)_75%,rgba(239,68,68,0.1))] bg-[length:20px_20px] animate-[slide_20s_linear_infinite]"></div>
+        </div>
+        <div className="relative mx-auto max-w-7xl px-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-6">
               <a href="tel:+74951234567" className="flex items-center gap-1.5 hover:text-red-400 transition-all duration-300 group">
@@ -40,8 +44,14 @@ export default function Header({ cartItemCount = 0 }: HeaderProps) {
       </div>
 
       {/* Main Header with gradient and glow */}
-      <div className="bg-gradient-to-b from-black via-gray-900 to-black shadow-2xl border-b border-red-900/20">
-        <div className="mx-auto max-w-7xl px-4">
+      <div className="relative bg-gradient-to-b from-black via-gray-900 to-black shadow-2xl border-b border-red-500/30 overflow-hidden">
+        {/* Animated gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-red-950/20 to-transparent animate-[shimmer_3s_ease-in-out_infinite]"></div>
+        
+        {/* Subtle grid pattern */}
+        <div className="absolute inset-0 opacity-5 bg-[linear-gradient(rgba(239,68,68,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(239,68,68,0.1)_1px,transparent_1px)] bg-[size:50px_50px]"></div>
+        
+        <div className="relative mx-auto max-w-7xl px-4">
           <div className="flex h-16 items-center justify-between gap-4">
             <div className="flex items-center gap-8">
               {/* Logo with glow effect */}
