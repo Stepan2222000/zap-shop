@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { ShoppingCart, Search, Menu, Phone, MapPin } from "lucide-react";
+import { ShoppingCart, Search, Phone, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -57,35 +57,23 @@ export default function Header({ cartItemCount = 0 }: HeaderProps) {
 
               {/* Navigation */}
               <nav className="hidden lg:flex items-center gap-1">
-                <Link href="/" data-testid="link-brands">
-                  <a className="px-4 py-2 text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm rounded-md transition-colors cursor-pointer">
-                    КАТАЛОГ
-                  </a>
+                <Link href="/" data-testid="link-brands" className="px-4 py-2 text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm rounded-md transition-colors cursor-pointer">
+                  КАТАЛОГ
                 </Link>
-                <Link href="/parts?vehicleType=5" data-testid="link-moto">
-                  <a className="px-4 py-2 text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm rounded-md transition-colors cursor-pointer">
-                    МОТО
-                  </a>
+                <Link href="/parts?vehicleType=5" data-testid="link-moto" className="px-4 py-2 text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm rounded-md transition-colors cursor-pointer">
+                  МОТО
                 </Link>
-                <Link href="/parts?vehicleType=6" data-testid="link-atv">
-                  <a className="px-4 py-2 text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm rounded-md transition-colors cursor-pointer">
-                    КВАДРО
-                  </a>
+                <Link href="/parts?vehicleType=6" data-testid="link-atv" className="px-4 py-2 text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm rounded-md transition-colors cursor-pointer">
+                  КВАДРО
                 </Link>
-                <Link href="/parts?vehicleType=7" data-testid="link-water">
-                  <a className="px-4 py-2 text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm rounded-md transition-colors cursor-pointer">
-                    ВОДНАЯ ТЕХНИКА
-                  </a>
+                <Link href="/parts?vehicleType=7" data-testid="link-water" className="px-4 py-2 text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm rounded-md transition-colors cursor-pointer">
+                  ВОДНАЯ ТЕХНИКА
                 </Link>
-                <Link href="/parts?vehicleType=8" data-testid="link-snow">
-                  <a className="px-4 py-2 text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm rounded-md transition-colors cursor-pointer">
-                    СНЕГОХОДЫ
-                  </a>
+                <Link href="/parts?vehicleType=8" data-testid="link-snow" className="px-4 py-2 text-gray-300 hover:bg-red-900/20 hover:text-white font-semibold text-sm rounded-md transition-colors cursor-pointer">
+                  СНЕГОХОДЫ
                 </Link>
-                <Link href="/parts" data-testid="link-all-parts">
-                  <a className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold text-xs ml-2 rounded-md transition-colors cursor-pointer inline-block">
-                    АКЦИИ
-                  </a>
+                <Link href="/parts" data-testid="link-all-parts" className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold text-xs ml-2 rounded-md transition-colors cursor-pointer inline-block">
+                  АКЦИИ
                 </Link>
               </nav>
             </div>
@@ -122,14 +110,6 @@ export default function Header({ cartItemCount = 0 }: HeaderProps) {
               </Link>
 
               <ThemeToggle />
-
-              <Button
-                variant="ghost"
-                size="icon"
-                className="text-gray-300 hover:bg-red-900/20 hover:text-white lg:hidden"
-              >
-                <Menu className="h-5 w-5" />
-              </Button>
             </div>
           </div>
         </div>
