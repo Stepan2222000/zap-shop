@@ -84,11 +84,18 @@ Preferred communication style: Simple, everyday language.
 - **brands** table: Brand data with slug and logo (id, name, slug, logoUrl, productCount)
 - **categories** table: Product categories (id, name, slug)
 - **vehicleTypes** table: Vehicle type classification (id, name, slug)
-- **products** table: Spare parts with full details (id, slug, name, brandId, sku, description, priceCurrentRub, priceOldRub, inStock, quantity, images[], categoryId, vehicleTypeId)
+- **products** table: Spare parts with full details (id, slug, name, brandId, **sku: text[]** (array of part numbers), description, priceCurrentRub, priceOldRub, inStock, quantityAvailable, images[], categoryId, vehicleTypeId)
 - **compatibleModels** table: Vehicle compatibility mapping (id, productId, vehicleModel)
 - **cartItems** table: Shopping cart items (id, sessionId, productId, quantity)
 - **cartSessions** table: Session management for carts (id, userId, createdAt, updatedAt)
 - **siteSettings** table: Configurable site settings (id, key, value, description)
+
+**Recent Schema Changes (Oct 2025):**
+- **Multi-SKU Support**: products.sku migrated from `text` to `text[]` (PostgreSQL array) to support multiple part numbers per product
+  - Existing data successfully migrated using `ALTER TABLE ... USING ARRAY[sku]`
+  - Search updated to use `EXISTS (SELECT 1 FROM unnest(products.sku) AS s WHERE ...)` for efficient array queries
+  - Admin panel supports adding/removing multiple SKUs via react-hook-form fieldArray
+  - Display components (ProductCard, ProductDetail) show all SKUs joined with ", "
 
 **Schema Extension Pattern:**
 - Use Drizzle ORM's `pgTable` for table definitions
