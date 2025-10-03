@@ -56,7 +56,7 @@ async function seed() {
       slug: "yamaha-filter-278003041",
       name: "Масляный фильтр Yamaha для двигателя YZF-R1 2015-2023",
       brandId: insertedBrands[0].id,
-      sku: "278003041",
+      sku: ["278003041"],
       descriptionShort: "Оригинальный масляный фильтр Yamaha для 4-тактных двигателей. Обеспечивает надежную фильтрацию масла и защиту двигателя.",
       priceCurrentRub: "1250.00",
       priceOldRub: "1500.00",
@@ -71,7 +71,7 @@ async function seed() {
       slug: "honda-brake-pad-45022",
       name: "Тормозные колодки Honda CBR задние оригинал",
       brandId: insertedBrands[1].id,
-      sku: "45022-K01",
+      sku: ["45022-K01"],
       descriptionShort: "Оригинальные тормозные колодки Honda для спортбайков серии CBR. Высокая эффективность торможения.",
       priceCurrentRub: "3200.00",
       inStock: true,
@@ -85,7 +85,7 @@ async function seed() {
       slug: "polaris-belt-3211",
       name: "Ремень вариатора Polaris RZR 1000 усиленный Kevlar",
       brandId: insertedBrands[3].id,
-      sku: "3211154",
+      sku: ["3211154"],
       descriptionShort: "Усиленный ремень вариатора с кевларовыми нитями. Увеличенный срок службы и надежность.",
       priceCurrentRub: "5800.00",
       priceOldRub: "8900.00",
@@ -99,7 +99,7 @@ async function seed() {
       slug: "sea-doo-impeller",
       name: "Импеллер Sea-Doo GTX 260 оригинальный",
       brandId: insertedBrands[2].id,
-      sku: "267000636",
+      sku: ["267000636"],
       descriptionShort: "Оригинальный импеллер для гидроцикла Sea-Doo GTX 260. Максимальная производительность.",
       priceCurrentRub: "12500.00",
       priceOldRub: "14000.00",
@@ -113,7 +113,7 @@ async function seed() {
       slug: "kawasaki-chain",
       name: "Цепь привода Kawasaki DID 520VX3 усиленная",
       brandId: insertedBrands[4].id,
-      sku: "520VX3-120",
+      sku: ["520VX3-120"],
       descriptionShort: "Усиленная приводная цепь DID для мотоциклов Kawasaki. 120 звеньев.",
       priceCurrentRub: "4200.00",
       priceOldRub: "5500.00",
@@ -129,8 +129,9 @@ async function seed() {
   const insertedProducts = await db.insert(products).values(productsData).returning();
   console.log(`✅ Inserted ${insertedProducts.length} products`);
 
-  // Insert compatible models for first product (Yamaha filter)
+  // Insert compatible models for products
   const compatibleModelsData = [
+    // Yamaha filter (product 0)
     { productId: insertedProducts[0].id, brandName: "Yamaha", modelName: "YZF-R1", years: "2015-2023" },
     { productId: insertedProducts[0].id, brandName: "Yamaha", modelName: "YZF-R6", years: "2017-2023" },
     { productId: insertedProducts[0].id, brandName: "Yamaha", modelName: "MT-09", years: "2014-2023" },
@@ -139,10 +140,30 @@ async function seed() {
     { productId: insertedProducts[0].id, brandName: "Yamaha", modelName: "XSR900", years: "2016-2023" },
     { productId: insertedProducts[0].id, brandName: "Yamaha", modelName: "Tracer 900", years: "2018-2023" },
     { productId: insertedProducts[0].id, brandName: "Yamaha", modelName: "Niken", years: "2019-2023" },
+    
+    // Honda brake pads (product 1)
+    { productId: insertedProducts[1].id, brandName: "Honda", modelName: "CBR1000RR", years: "2017-2023" },
+    { productId: insertedProducts[1].id, brandName: "Honda", modelName: "CBR600RR", years: "2013-2023" },
+    { productId: insertedProducts[1].id, brandName: "Honda", modelName: "CB1000R", years: "2018-2023" },
+    
+    // Polaris belt (product 2)
+    { productId: insertedProducts[2].id, brandName: "Polaris", modelName: "RZR 1000", years: "2014-2023" },
+    { productId: insertedProducts[2].id, brandName: "Polaris", modelName: "RZR 900", years: "2015-2023" },
+    { productId: insertedProducts[2].id, brandName: "Polaris", modelName: "Sportsman 850", years: "2017-2023" },
+    
+    // Sea-Doo impeller (product 3)
+    { productId: insertedProducts[3].id, brandName: "Sea-Doo", modelName: "GTX 260", years: "2018-2023" },
+    { productId: insertedProducts[3].id, brandName: "Sea-Doo", modelName: "GTX 300", years: "2019-2023" },
+    { productId: insertedProducts[3].id, brandName: "Sea-Doo", modelName: "RXP-X 300", years: "2020-2023" },
+    
+    // Kawasaki chain (product 4)
+    { productId: insertedProducts[4].id, brandName: "Kawasaki", modelName: "Ninja ZX-10R", years: "2016-2023" },
+    { productId: insertedProducts[4].id, brandName: "Kawasaki", modelName: "Ninja ZX-6R", years: "2013-2023" },
+    { productId: insertedProducts[4].id, brandName: "Kawasaki", modelName: "Z900", years: "2017-2023" },
   ];
 
   await db.insert(compatibleModels).values(compatibleModelsData);
-  console.log(`✅ Inserted compatible models for products`);
+  console.log(`✅ Inserted compatible models for ${insertedProducts.length} products`);
 
   // Update brand product counts
   for (const brand of insertedBrands) {

@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { ShoppingCart, Check } from "lucide-react";
 import { Link } from "wouter";
 import { useState } from "react";
+import type { CompatibleModel } from "@shared/schema";
 
 interface ProductCardProps {
   id: string;
@@ -18,6 +19,7 @@ interface ProductCardProps {
   onAddToCart?: (id: string) => void;
   dealType?: "hot" | "free-shipping" | null;
   rating?: number | null;
+  compatibleModels?: CompatibleModel[];
 }
 
 export default function ProductCard({
@@ -33,6 +35,7 @@ export default function ProductCard({
   onAddToCart,
   dealType = null,
   rating = 4.5,
+  compatibleModels = [],
 }: ProductCardProps) {
   const [justAdded, setJustAdded] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -131,6 +134,16 @@ export default function ProductCard({
                 Арт. {Array.isArray(sku) ? sku.join(", ") : sku}
               </div>
             </div>
+
+            {/* Compatible Models */}
+            {compatibleModels && compatibleModels.length > 0 && (
+              <div className="mb-2">
+                <div className="text-[8px] text-blue-600 font-medium">
+                  Подходит: {compatibleModels.slice(0, 2).map(m => `${m.brandName} ${m.modelName}`).join(", ")}
+                  {compatibleModels.length > 2 && ` +${compatibleModels.length - 2}`}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Price & Stock Section */}
