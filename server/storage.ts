@@ -286,7 +286,10 @@ export class DbStorage implements IStorage {
       .where(
         or(
           sql`REPLACE(REPLACE(REPLACE(LOWER(${products.name}), '-', ''), '_', ''), ' ', '') ~ ${regexPattern}`,
-          sql`REPLACE(REPLACE(REPLACE(LOWER(${products.sku}), '-', ''), '_', ''), ' ', '') ~ ${regexPattern}`,
+          sql`EXISTS (
+            SELECT 1 FROM unnest(${products.sku}) as sku_item
+            WHERE REPLACE(REPLACE(REPLACE(LOWER(sku_item), '-', ''), '_', ''), ' ', '') ~ ${regexPattern}
+          )`,
           sql`REPLACE(REPLACE(REPLACE(LOWER(COALESCE(${products.descriptionShort}, '')), '-', ''), '_', ''), ' ', '') ~ ${regexPattern}`
         )
       )

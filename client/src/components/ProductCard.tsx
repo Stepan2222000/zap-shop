@@ -10,7 +10,7 @@ interface ProductCardProps {
   slug: string;
   name: string;
   brand: string;
-  sku: string;
+  sku: string | string[];
   priceCurrentRub: number;
   priceOldRub?: number | null;
   inStock: boolean | null;
@@ -127,8 +127,8 @@ export default function ProductCard({
             
             {/* SKU & Rating */}
             <div className="flex items-center justify-between mb-2">
-              <div className="text-[9px] text-gray-500 font-medium">
-                Арт. {sku}
+              <div className="text-[9px] text-gray-500 font-medium line-clamp-1">
+                Арт. {Array.isArray(sku) ? sku.join(", ") : sku}
               </div>
               <div className="flex items-center gap-0.5">
                 {[...Array(5)].map((_, i) => (

@@ -4,11 +4,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 import { Plus, Edit, Trash2, Save, X } from "lucide-react";
+import { useForm, useFieldArray } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { insertProductSchema, type InsertProduct } from "@shared/schema";
 import type { Brand, Category, VehicleType, Product, SiteSetting } from "@shared/schema";
 
 export default function Admin() {
@@ -269,14 +274,493 @@ function SettingItem({
 }
 
 function ProductsTab() {
+  const { toast } = useToast();
+  const [showForm, setShowForm] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+
+  const { data: productsData, isLoading: productsLoading } = useQuery<{products: Product[], total: number}>({
+    queryKey: ["/api/products"],
+  });
+  
+  const products = productsData?.products || [];
+
+  const { data: brands = [] } = useQuery<Brand[]>({
+    queryKey: ["/api/brands"],
+  });
+
+  const { data: categories = [] } = useQuery<Category[]>({
+    queryKey: ["/api/categories"],
+  });
+
+  const { data: vehicleTypes = [] } = useQuery<VehicleType[]>({
+    queryKey: ["/api/vehicle-types"],
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      return await apiRequest("DELETE", `/api/products/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      toast({ title: "Товар удален" });
+    },
+    onError: () => {
+      toast({ title: "Ошибка удаления", variant: "destructive" });
+    },
+  });
+
+  const handleEdit = (product: Product) => {
+    setEditingProduct(product);
+    setShowForm(true);
+  };
+
+  const handleCloseForm = () => {
+    setShowForm(false);
+    setEditingProduct(null);
+  };
+
+  if (productsLoading) {
+    return <div>Загрузка...</div>;
+  }
+
+  if (showForm) {
+    return (
+      <ProductForm
+        product={editingProduct}
+        brands={brands}
+        categories={categories}
+        vehicleTypes={vehicleTypes}
+        onClose={handleCloseForm}
+      />
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Управление товарами</CardTitle>
+              <CardDescription>Добавление, редактирование и удаление товаров</CardDescription>
+            </div>
+            <Button onClick={() => setShowForm(true)} data-testid="button-add-product">
+              <Plus className="w-4 h-4 mr-2" />
+              Добавить товар
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {products.length === 0 ? (
+              <p className="text-gray-600">Нет товаров. Добавьте первый товар.</p>
+            ) : (
+              products.map((product) => (
+                <Card key={product.id} data-testid={`product-item-${product.id}`}>
+                  <CardContent className="pt-6">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex-1">
+                        <div className="font-semibold text-lg mb-2">{product.name}</div>
+                        <div className="text-sm text-gray-600 space-y-1">
+                          <div>Артикулы: {Array.isArray(product.sku) ? product.sku.join(", ") : product.sku}</div>
+                          <div>Цена: {product.priceCurrentRub} ₽</div>
+                          {product.inStock ? (
+                            <div className="text-green-600">В наличии ({product.quantityAvailable} шт.)</div>
+                          ) : (
+                            <div className="text-red-600">Нет в наличии</div>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleEdit(product)}
+                          data-testid={`button-edit-product-${product.id}`}
+                        >
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => deleteMutation.mutate(product.id)}
+                          data-testid={`button-delete-product-${product.id}`}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            )}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function ProductForm({
+  product,
+  brands,
+  categories,
+  vehicleTypes,
+  onClose,
+}: {
+  product?: Product | null;
+  brands: Brand[];
+  categories: Category[];
+  vehicleTypes: VehicleType[];
+  onClose: () => void;
+}) {
+  const { toast } = useToast();
+
+  const form = useForm<InsertProduct>({
+    resolver: zodResolver(insertProductSchema),
+    defaultValues: product
+      ? {
+          ...product,
+          sku: Array.isArray(product.sku) ? product.sku : [product.sku],
+          priceCurrentRub: String(product.priceCurrentRub),
+          priceOldRub: product.priceOldRub ? String(product.priceOldRub) : undefined,
+          rating: product.rating ? String(product.rating) : undefined,
+          images: product.images || [],
+        }
+      : {
+          name: "",
+          slug: "",
+          brandId: brands[0]?.id || 0,
+          sku: [""],
+          descriptionShort: "",
+          priceCurrentRub: "0",
+          priceOldRub: undefined,
+          inStock: true,
+          quantityAvailable: 0,
+          categoryId: categories[0]?.id,
+          vehicleTypeId: vehicleTypes[0]?.id,
+          images: [],
+          dealType: undefined,
+          rating: undefined,
+        },
+  });
+
+  // @ts-expect-error - useFieldArray type inference issue with array schema
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "sku",
+  });
+
+  const createMutation = useMutation({
+    mutationFn: async (data: InsertProduct) => {
+      return await apiRequest("POST", "/api/products", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      toast({ title: "Товар создан" });
+      onClose();
+    },
+    onError: () => {
+      toast({ title: "Ошибка создания", variant: "destructive" });
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async (data: InsertProduct) => {
+      return await apiRequest("PATCH", `/api/products/${product?.id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      toast({ title: "Товар обновлен" });
+      onClose();
+    },
+    onError: () => {
+      toast({ title: "Ошибка обновления", variant: "destructive" });
+    },
+  });
+
+  const onSubmit = (data: InsertProduct) => {
+    if (product) {
+      updateMutation.mutate(data);
+    } else {
+      createMutation.mutate(data);
+    }
+  };
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Управление товарами</CardTitle>
-        <CardDescription>Добавление, редактирование и удаление товаров</CardDescription>
+        <div className="flex items-center justify-between">
+          <CardTitle>{product ? "Редактировать товар" : "Добавить товар"}</CardTitle>
+          <Button variant="outline" onClick={onClose} data-testid="button-cancel-product">
+            <X className="w-4 h-4 mr-2" />
+            Отмена
+          </Button>
+        </div>
       </CardHeader>
       <CardContent>
-        <p className="text-gray-600">В разработке...</p>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Название товара</FormLabel>
+                    <FormControl>
+                      <Input {...field} data-testid="input-product-name" placeholder="Масляный фильтр Yamaha..." />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="slug"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Slug (URL)</FormLabel>
+                    <FormControl>
+                      <Input {...field} data-testid="input-product-slug" placeholder="yamaha-oil-filter..." />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="brandId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Бренд</FormLabel>
+                    <Select
+                      onValueChange={(value) => field.onChange(Number(value))}
+                      value={String(field.value)}
+                    >
+                      <FormControl>
+                        <SelectTrigger data-testid="select-brand">
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {brands.map((brand) => (
+                          <SelectItem key={brand.id} value={String(brand.id)}>
+                            {brand.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="categoryId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Категория</FormLabel>
+                    <Select
+                      onValueChange={(value) => field.onChange(value ? Number(value) : undefined)}
+                      value={field.value ? String(field.value) : undefined}
+                    >
+                      <FormControl>
+                        <SelectTrigger data-testid="select-category">
+                          <SelectValue placeholder="Выберите категорию" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {categories.map((category) => (
+                          <SelectItem key={category.id} value={String(category.id)}>
+                            {category.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="vehicleTypeId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Тип техники</FormLabel>
+                    <Select
+                      onValueChange={(value) => field.onChange(value ? Number(value) : undefined)}
+                      value={field.value ? String(field.value) : undefined}
+                    >
+                      <FormControl>
+                        <SelectTrigger data-testid="select-vehicle-type">
+                          <SelectValue placeholder="Выберите тип" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {vehicleTypes.map((type) => (
+                          <SelectItem key={type.id} value={String(type.id)}>
+                            {type.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="priceCurrentRub"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Цена (₽)</FormLabel>
+                    <FormControl>
+                      <Input {...field} type="number" data-testid="input-price-current" placeholder="1250" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="priceOldRub"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Старая цена (₽)</FormLabel>
+                    <FormControl>
+                      <Input {...field} type="number" data-testid="input-price-old" placeholder="1500" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="inStock"
+                render={({ field }) => (
+                  <FormItem className="flex items-center gap-2 space-y-0 pt-8">
+                    <FormControl>
+                      <input
+                        type="checkbox"
+                        checked={!!field.value}
+                        onChange={field.onChange}
+                        data-testid="checkbox-in-stock"
+                        className="w-4 h-4"
+                      />
+                    </FormControl>
+                    <FormLabel className="!mt-0">В наличии</FormLabel>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="quantityAvailable"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Количество</FormLabel>
+                    <FormControl>
+                      <Input {...field} type="number" data-testid="input-quantity" placeholder="10" value={field.value || 0} onChange={(e) => field.onChange(Number(e.target.value))} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <Label>Артикулы (OEM/SKU)</Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => append("")}
+                  data-testid="button-add-sku"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Добавить артикул
+                </Button>
+              </div>
+              <div className="space-y-3">
+                {fields.map((field, index) => (
+                  <div key={field.id} className="flex gap-2">
+                    <FormField
+                      control={form.control}
+                      name={`sku.${index}`}
+                      render={({ field }) => (
+                        <FormItem className="flex-1">
+                          <FormControl>
+                            <Input
+                              {...field}
+                              data-testid={`input-sku-${index}`}
+                              placeholder="278003041, 45022-K01..."
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    {fields.length > 1 && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        onClick={() => remove(index)}
+                        data-testid={`button-remove-sku-${index}`}
+                      >
+                        <X className="w-4 h-4" />
+                      </Button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <FormField
+              control={form.control}
+              name="descriptionShort"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Краткое описание</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      {...field}
+                      value={field.value || ""}
+                      data-testid="textarea-description"
+                      placeholder="Оригинальный масляный фильтр для двигателя..."
+                      rows={3}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="flex gap-4">
+              <Button
+                type="submit"
+                disabled={createMutation.isPending || updateMutation.isPending}
+                data-testid="button-submit-product"
+              >
+                <Save className="w-4 h-4 mr-2" />
+                {product ? "Сохранить изменения" : "Создать товар"}
+              </Button>
+              <Button type="button" variant="outline" onClick={onClose}>
+                Отмена
+              </Button>
+            </div>
+          </form>
+        </Form>
       </CardContent>
     </Card>
   );

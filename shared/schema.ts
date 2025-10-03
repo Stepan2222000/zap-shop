@@ -34,7 +34,7 @@ export const products = pgTable("products", {
   slug: text("slug").notNull().unique(),
   name: text("name").notNull(),
   brandId: integer("brand_id").notNull().references(() => brands.id),
-  sku: text("sku").notNull(),
+  sku: text("sku").array().notNull().default(sql`ARRAY[]::text[]`),
   descriptionShort: text("description_short"),
   priceCurrentRub: decimal("price_current_rub", { precision: 10, scale: 2 }).notNull(),
   priceOldRub: decimal("price_old_rub", { precision: 10, scale: 2 }),
@@ -100,6 +100,7 @@ export const insertProductSchema = createInsertSchema(products).omit({
   id: true,
   createdAt: true,
 }).extend({
+  sku: z.array(z.string().min(1, "Артикул не может быть пустым")).min(1, "Необходим хотя бы один артикул"),
   priceCurrentRub: z.string().or(z.number()),
   priceOldRub: z.string().or(z.number()).optional(),
   rating: z.string().or(z.number()).optional(),
