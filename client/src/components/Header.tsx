@@ -54,120 +54,121 @@ export default function Header({ cartItemCount = 0 }: HeaderProps) {
         <div className="relative mx-auto max-w-7xl px-4">
           <div className="flex h-16 items-center justify-between gap-4">
             <div className="flex items-center gap-8">
-              {/* Logo with glow effect */}
+              {/* Logo with intense glow effect */}
               <Link href="/" data-testid="link-home">
                 <div className="flex items-center gap-3 group">
                   <div className="flex items-center relative">
-                    {/* Glow effect */}
-                    <div className="absolute inset-0 bg-red-600 opacity-0 group-hover:opacity-30 blur-xl transition-all duration-500 rounded-md"></div>
+                    {/* Multiple glow layers for neon effect */}
+                    <div className="absolute inset-0 bg-red-500 opacity-0 group-hover:opacity-50 blur-2xl transition-all duration-500 rounded-md animate-pulse"></div>
+                    <div className="absolute inset-0 bg-red-600 opacity-0 group-hover:opacity-40 blur-xl transition-all duration-700 rounded-md"></div>
                     
-                    <div className="relative bg-gradient-to-br from-red-600 to-red-700 px-3 py-1.5 rounded-l-md group-hover:from-red-500 group-hover:to-red-600 transition-all duration-300 group-hover:shadow-lg group-hover:shadow-red-500/50 group-hover:scale-105">
-                      <span className="text-lg font-black text-white font-display tracking-wide">ALL</span>
+                    <div className="relative bg-gradient-to-br from-red-600 via-red-500 to-red-700 px-4 py-2 rounded-l-md group-hover:from-red-400 group-hover:via-red-500 group-hover:to-red-600 transition-all duration-300 group-hover:shadow-2xl group-hover:shadow-red-500/70 group-hover:scale-110 border-2 border-red-500/50 group-hover:border-red-400">
+                      <span className="text-xl font-black text-white font-display tracking-wider drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]">ALL</span>
                     </div>
-                    <div className="relative bg-gradient-to-br from-gray-800 to-gray-900 px-3 py-1.5 rounded-r-md group-hover:from-gray-700 group-hover:to-gray-800 transition-all duration-300 group-hover:shadow-lg group-hover:scale-105">
-                      <span className="text-lg font-black text-white font-display tracking-wide">PARTS</span>
+                    <div className="relative bg-gradient-to-br from-gray-700 via-gray-800 to-gray-900 px-4 py-2 rounded-r-md group-hover:from-gray-600 group-hover:via-gray-700 group-hover:to-gray-800 transition-all duration-300 group-hover:shadow-2xl group-hover:shadow-gray-700/50 group-hover:scale-110 border-2 border-gray-700/50 group-hover:border-gray-600">
+                      <span className="text-xl font-black text-white font-display tracking-wider drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]">PARTS</span>
                     </div>
                   </div>
-                  <div className="hidden lg:flex items-center gap-1 text-xs text-gray-400 font-medium group-hover:text-red-400 transition-colors">
-                    <Zap className="h-3 w-3" />
-                    <span>100% оригинал</span>
+                  <div className="hidden lg:flex items-center gap-1.5 text-xs text-gray-400 font-bold group-hover:text-red-400 transition-all duration-300 group-hover:scale-110">
+                    <Zap className="h-4 w-4 group-hover:text-yellow-400 group-hover:drop-shadow-[0_0_8px_rgba(250,204,21,0.8)]" />
+                    <span className="group-hover:drop-shadow-[0_0_4px_rgba(248,113,113,0.8)]">100% оригинал</span>
                   </div>
                 </div>
               </Link>
 
-              {/* Navigation with improved hover effects */}
-              <nav className="hidden lg:flex items-center gap-1">
+              {/* Navigation with neon glow effects */}
+              <nav className="hidden lg:flex items-center gap-2">
                 <Link 
                   href="/" 
                   data-testid="link-brands" 
-                  className="relative px-4 py-2 text-gray-300 hover:text-white font-semibold text-sm rounded-md transition-all duration-300 cursor-pointer group overflow-hidden"
+                  className="relative px-4 py-2.5 text-gray-300 hover:text-white font-bold text-sm rounded-lg transition-all duration-300 cursor-pointer group overflow-hidden border border-transparent hover:border-red-500/50"
                 >
-                  <span className="absolute inset-0 bg-red-900/0 group-hover:bg-red-900/30 transition-all duration-300"></span>
-                  <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-red-500 to-red-600 group-hover:w-full transition-all duration-300"></span>
-                  <span className="relative">КАТАЛОГ</span>
+                  <span className="absolute inset-0 bg-gradient-to-r from-red-900/0 via-red-700/20 to-red-900/0 group-hover:opacity-100 opacity-0 transition-all duration-300"></span>
+                  <span className="absolute bottom-0 left-0 w-0 h-1 bg-gradient-to-r from-red-500 via-red-400 to-red-600 group-hover:w-full transition-all duration-300 shadow-[0_0_10px_rgba(239,68,68,0.8)]"></span>
+                  <span className="relative group-hover:drop-shadow-[0_0_8px_rgba(239,68,68,0.8)]">КАТАЛОГ</span>
                 </Link>
                 <Link 
                   href="/parts?vehicleType=5" 
                   data-testid="link-moto" 
-                  className="relative px-4 py-2 text-gray-300 hover:text-white font-semibold text-sm rounded-md transition-all duration-300 cursor-pointer group overflow-hidden"
+                  className="relative px-4 py-2.5 text-gray-300 hover:text-white font-bold text-sm rounded-lg transition-all duration-300 cursor-pointer group overflow-hidden border border-transparent hover:border-red-500/50"
                 >
-                  <span className="absolute inset-0 bg-red-900/0 group-hover:bg-red-900/30 transition-all duration-300"></span>
-                  <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-red-500 to-red-600 group-hover:w-full transition-all duration-300"></span>
-                  <span className="relative">МОТО</span>
+                  <span className="absolute inset-0 bg-gradient-to-r from-red-900/0 via-red-700/20 to-red-900/0 group-hover:opacity-100 opacity-0 transition-all duration-300"></span>
+                  <span className="absolute bottom-0 left-0 w-0 h-1 bg-gradient-to-r from-red-500 via-red-400 to-red-600 group-hover:w-full transition-all duration-300 shadow-[0_0_10px_rgba(239,68,68,0.8)]"></span>
+                  <span className="relative group-hover:drop-shadow-[0_0_8px_rgba(239,68,68,0.8)]">МОТО</span>
                 </Link>
                 <Link 
                   href="/parts?vehicleType=6" 
                   data-testid="link-atv" 
-                  className="relative px-4 py-2 text-gray-300 hover:text-white font-semibold text-sm rounded-md transition-all duration-300 cursor-pointer group overflow-hidden"
+                  className="relative px-4 py-2.5 text-gray-300 hover:text-white font-bold text-sm rounded-lg transition-all duration-300 cursor-pointer group overflow-hidden border border-transparent hover:border-red-500/50"
                 >
-                  <span className="absolute inset-0 bg-red-900/0 group-hover:bg-red-900/30 transition-all duration-300"></span>
-                  <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-red-500 to-red-600 group-hover:w-full transition-all duration-300"></span>
-                  <span className="relative">КВАДРО</span>
+                  <span className="absolute inset-0 bg-gradient-to-r from-red-900/0 via-red-700/20 to-red-900/0 group-hover:opacity-100 opacity-0 transition-all duration-300"></span>
+                  <span className="absolute bottom-0 left-0 w-0 h-1 bg-gradient-to-r from-red-500 via-red-400 to-red-600 group-hover:w-full transition-all duration-300 shadow-[0_0_10px_rgba(239,68,68,0.8)]"></span>
+                  <span className="relative group-hover:drop-shadow-[0_0_8px_rgba(239,68,68,0.8)]">КВАДРО</span>
                 </Link>
                 <Link 
                   href="/parts?vehicleType=7" 
                   data-testid="link-water" 
-                  className="relative px-4 py-2 text-gray-300 hover:text-white font-semibold text-sm rounded-md transition-all duration-300 cursor-pointer group overflow-hidden"
+                  className="relative px-4 py-2.5 text-gray-300 hover:text-white font-bold text-sm rounded-lg transition-all duration-300 cursor-pointer group overflow-hidden border border-transparent hover:border-red-500/50"
                 >
-                  <span className="absolute inset-0 bg-red-900/0 group-hover:bg-red-900/30 transition-all duration-300"></span>
-                  <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-red-500 to-red-600 group-hover:w-full transition-all duration-300"></span>
-                  <span className="relative">ВОДНАЯ ТЕХНИКА</span>
+                  <span className="absolute inset-0 bg-gradient-to-r from-red-900/0 via-red-700/20 to-red-900/0 group-hover:opacity-100 opacity-0 transition-all duration-300"></span>
+                  <span className="absolute bottom-0 left-0 w-0 h-1 bg-gradient-to-r from-red-500 via-red-400 to-red-600 group-hover:w-full transition-all duration-300 shadow-[0_0_10px_rgba(239,68,68,0.8)]"></span>
+                  <span className="relative group-hover:drop-shadow-[0_0_8px_rgba(239,68,68,0.8)]">ВОДНАЯ ТЕХНИКА</span>
                 </Link>
                 <Link 
                   href="/parts?vehicleType=8" 
                   data-testid="link-snow" 
-                  className="relative px-4 py-2 text-gray-300 hover:text-white font-semibold text-sm rounded-md transition-all duration-300 cursor-pointer group overflow-hidden"
+                  className="relative px-4 py-2.5 text-gray-300 hover:text-white font-bold text-sm rounded-lg transition-all duration-300 cursor-pointer group overflow-hidden border border-transparent hover:border-red-500/50"
                 >
-                  <span className="absolute inset-0 bg-red-900/0 group-hover:bg-red-900/30 transition-all duration-300"></span>
-                  <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-red-500 to-red-600 group-hover:w-full transition-all duration-300"></span>
-                  <span className="relative">СНЕГОХОДЫ</span>
+                  <span className="absolute inset-0 bg-gradient-to-r from-red-900/0 via-red-700/20 to-red-900/0 group-hover:opacity-100 opacity-0 transition-all duration-300"></span>
+                  <span className="absolute bottom-0 left-0 w-0 h-1 bg-gradient-to-r from-red-500 via-red-400 to-red-600 group-hover:w-full transition-all duration-300 shadow-[0_0_10px_rgba(239,68,68,0.8)]"></span>
+                  <span className="relative group-hover:drop-shadow-[0_0_8px_rgba(239,68,68,0.8)]">СНЕГОХОДЫ</span>
                 </Link>
                 <Link 
                   href="/parts" 
                   data-testid="link-all-parts" 
-                  className="relative px-4 py-2 bg-gradient-to-r from-red-600 via-red-600 to-red-700 hover:from-red-500 hover:via-red-600 hover:to-red-700 text-white font-bold text-xs ml-2 rounded-md transition-all duration-300 cursor-pointer inline-block group overflow-hidden shadow-lg shadow-red-500/30 hover:shadow-red-500/50 hover:scale-105"
+                  className="relative px-5 py-2.5 bg-gradient-to-r from-red-600 via-red-500 to-red-600 hover:from-red-500 hover:via-red-400 hover:to-red-500 text-white font-black text-sm ml-2 rounded-lg transition-all duration-300 cursor-pointer inline-block group overflow-hidden shadow-[0_0_20px_rgba(239,68,68,0.5)] hover:shadow-[0_0_30px_rgba(239,68,68,0.8)] hover:scale-110 border-2 border-red-400/50 hover:border-red-300"
                 >
-                  <span className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></span>
-                  <span className="relative flex items-center gap-1">
-                    <Zap className="h-3 w-3" />
+                  <span className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/30 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-500"></span>
+                  <span className="relative flex items-center gap-1.5 drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]">
+                    <Zap className="h-4 w-4 animate-pulse" />
                     АКЦИИ
                   </span>
                 </Link>
               </nav>
             </div>
 
-            {/* Actions with improved effects */}
-            <div className="flex items-center gap-2">
+            {/* Actions with neon glow */}
+            <div className="flex items-center gap-3">
               <Link href="/parts" data-testid="link-search">
                 <button
-                  className="h-9 w-9 flex items-center justify-center text-gray-300 hover:text-white rounded-md transition-all duration-300 relative group hover:bg-red-900/30 hover:shadow-lg hover:shadow-red-500/20 hover:scale-110"
+                  className="h-10 w-10 flex items-center justify-center text-gray-300 hover:text-white rounded-lg transition-all duration-300 relative group hover:bg-gradient-to-br hover:from-red-900/40 hover:to-red-800/40 hover:shadow-[0_0_20px_rgba(239,68,68,0.6)] hover:scale-125 border border-transparent hover:border-red-500/50"
                   data-testid="button-search"
                 >
-                  <Search className="h-5 w-5 group-hover:scale-110 transition-transform" />
-                  <span className="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-[9px] opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap text-red-400 font-semibold">
+                  <Search className="h-5 w-5 group-hover:scale-125 transition-all group-hover:drop-shadow-[0_0_8px_rgba(239,68,68,1)]" />
+                  <span className="absolute -bottom-7 left-1/2 transform -translate-x-1/2 text-[10px] opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap text-red-400 font-bold drop-shadow-[0_0_4px_rgba(239,68,68,0.8)]">
                     Поиск
                   </span>
                 </button>
               </Link>
 
               <Link href="/cart" data-testid="link-cart">
-                <button className="h-9 w-9 flex items-center justify-center text-gray-300 hover:text-white rounded-md transition-all duration-300 relative group hover:bg-red-900/30 hover:shadow-lg hover:shadow-red-500/20 hover:scale-110">
-                  <ShoppingCart className="h-5 w-5 group-hover:scale-110 transition-transform" />
+                <button className="h-10 w-10 flex items-center justify-center text-gray-300 hover:text-white rounded-lg transition-all duration-300 relative group hover:bg-gradient-to-br hover:from-red-900/40 hover:to-red-800/40 hover:shadow-[0_0_20px_rgba(239,68,68,0.6)] hover:scale-125 border border-transparent hover:border-red-500/50">
+                  <ShoppingCart className="h-5 w-5 group-hover:scale-125 transition-all group-hover:drop-shadow-[0_0_8px_rgba(239,68,68,1)]" />
                   {cartItemCount > 0 && (
                     <Badge
-                      className="absolute -right-1 -top-1 h-4 min-w-4 px-1 flex items-center justify-center text-[9px] bg-gradient-to-r from-red-500 to-red-600 text-white border-0 font-bold shadow-lg shadow-red-500/50 animate-pulse"
+                      className="absolute -right-1.5 -top-1.5 h-5 min-w-5 px-1.5 flex items-center justify-center text-[10px] bg-gradient-to-br from-red-500 via-red-600 to-red-700 text-white border-2 border-white font-black shadow-[0_0_15px_rgba(239,68,68,0.8)] animate-pulse"
                       data-testid="badge-cart-count"
                     >
                       {cartItemCount}
                     </Badge>
                   )}
-                  <span className="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-[9px] opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap text-red-400 font-semibold">
+                  <span className="absolute -bottom-7 left-1/2 transform -translate-x-1/2 text-[10px] opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap text-red-400 font-bold drop-shadow-[0_0_4px_rgba(239,68,68,0.8)]">
                     Корзина
                   </span>
                 </button>
               </Link>
 
-              <div className="hover:scale-110 transition-transform duration-300">
+              <div className="hover:scale-125 transition-all duration-300 hover:drop-shadow-[0_0_10px_rgba(239,68,68,0.5)]">
                 <ThemeToggle />
               </div>
             </div>
