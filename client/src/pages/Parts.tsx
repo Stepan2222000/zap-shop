@@ -262,7 +262,7 @@ export default function Parts() {
                           Фильтры
                         </Button>
                       </SheetTrigger>
-                      <SheetContent side="left" className="w-80 overflow-y-auto">
+                      <SheetContent side="left" className="w-80 overflow-y-auto z-[100]">
                         {filterSidebar}
                       </SheetContent>
                     </Sheet>
