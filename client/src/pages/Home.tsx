@@ -69,53 +69,6 @@ export default function Home() {
     <div className="min-h-screen bg-background">
       <Header cartItemCount={cartItemCount} />
       
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 min-h-[600px]">
-        
-        <div className="relative mx-auto max-w-7xl px-4 py-20 md:py-32">
-          <div className="text-center space-y-10">
-            
-            {/* Main Title */}
-            <div className="space-y-8">
-              {/* Badge */}
-              <div className="inline-flex items-center gap-2 bg-amber-500/15 border border-amber-500/30 px-6 py-2 rounded-lg">
-                <CheckCircle2 className="h-4 w-4 text-amber-400" />
-                <span className="text-sm font-bold text-amber-300 uppercase tracking-wide">100% ОРИГИНАЛЬНЫЕ ЗАПЧАСТИ</span>
-              </div>
-              
-              {/* Main Headline */}
-              <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-white leading-tight">
-                ЗАПЧАСТИ ДЛЯ ЛЮБОЙ ТЕХНИКИ
-              </h1>
-              
-              {/* Price Banner */}
-              <div className="inline-block bg-gradient-to-r from-emerald-600 to-emerald-700 px-8 py-4 rounded-lg shadow-lg">
-                <div className="text-2xl md:text-3xl font-bold text-white">
-                  САМЫЕ НИЗКИЕ ЦЕНЫ В РФ
-                </div>
-              </div>
-              
-              <p className="text-lg md:text-xl text-gray-300">
-                Мотоциклы • Квадроциклы • Водная техника • Снегоходы
-              </p>
-            </div>
-            
-            {/* Search Bar */}
-            <div className="max-w-5xl mx-auto relative">
-              <div className="absolute -inset-2 bg-gradient-to-r from-blue-600/20 via-blue-500/20 to-blue-600/20 rounded-2xl blur-xl opacity-50" />
-              <div className="relative">
-                <SearchBar
-                  value={searchQuery}
-                  onChange={setSearchQuery}
-                  onSearch={handleSearch}
-                  variant="dark"
-                  placeholder="Поиск по артикулу, названию или бренду..."
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* Authentic Parts Banner */}
       <section className="bg-gradient-to-r from-amber-100 via-orange-50 to-amber-100 dark:from-amber-900/20 dark:via-orange-900/20 dark:to-amber-900/20 py-6 relative overflow-hidden border-y border-amber-200/50 dark:border-amber-800/30">
