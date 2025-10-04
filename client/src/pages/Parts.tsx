@@ -326,7 +326,7 @@ export default function Parts() {
                   </Button>
                 </div>
               ) : (
-                <div className={`grid ${viewMode === "grid" ? "grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5" : "grid-cols-1"} gap-4`}>
+                <div className={`grid ${viewMode === "grid" ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" : "grid-cols-1"} gap-4`}>
                   {products.map((product: any) => (
                     <ProductCard
                       key={product.id}
@@ -345,7 +345,7 @@ export default function Parts() {
                       Показано <span className="font-semibold text-foreground">{((currentPage - 1) * itemsPerPage) + 1}-{Math.min(currentPage * itemsPerPage, totalProducts)}</span> из <span className="font-semibold text-foreground">{totalProducts.toLocaleString('ru-RU')}</span> товаров
                     </div>
                     
-                    <div className="flex items-center gap-2 flex-wrap justify-center">
+                    <div className="flex items-center gap-1 flex-wrap justify-center">
                       <Button 
                         variant="outline" 
                         size="sm"

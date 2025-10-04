@@ -52,7 +52,7 @@ export default function ProductCard({
   return (
     <Link href={`/parts/${slug}`}>
       <Card 
-        className="group relative overflow-hidden h-[340px] bg-card hover-elevate border border-border transition-all duration-300" 
+        className="group relative flex flex-col bg-card hover-elevate border border-border transition-all duration-300" 
         data-testid={`card-product-${id}`}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
@@ -80,7 +80,7 @@ export default function ProductCard({
         )}
 
         {/* Image Section */}
-        <div className="relative h-[140px] bg-muted/30 p-3 overflow-hidden">
+        <div className="relative h-[140px] shrink-0 bg-muted/30 p-3 overflow-hidden">
           {image ? (
             <img
               src={image}
@@ -110,7 +110,7 @@ export default function ProductCard({
         </div>
 
         {/* Content Section */}
-        <div className="p-3 flex flex-col h-[200px]">
+        <div className="p-3 flex flex-col flex-1 min-h-[200px]">
           <div className="flex-1">
             {/* Brand */}
             <div className="text-[9px] font-bold text-primary uppercase tracking-wider mb-1">
