@@ -6,7 +6,6 @@ import { useLocation } from "wouter";
 import Header from "@/components/Header";
 import FilterSidebar from "@/components/FilterSidebar";
 import ProductCard from "@/components/ProductCard";
-import Breadcrumbs from "@/components/Breadcrumbs";
 import SearchBar from "@/components/SearchBar";
 import { Button } from "@/components/ui/button";
 import {
@@ -229,24 +228,15 @@ export default function Parts() {
       <Header cartItemCount={cartItemCount} />
 
       <main>
-        {/* Breadcrumbs & Search Bar */}
-        <div className="bg-white dark:bg-gray-900 border-b shadow-sm">
+        {/* Search Bar */}
+        <div className="bg-card border-b border-border">
           <div className="mx-auto max-w-7xl px-4 py-4">
-            <Breadcrumbs
-              items={[
-                { label: "Главная", href: "/" },
-                { label: "Каталог запчастей" },
-              ]}
+            <SearchBar
+              value={searchQuery}
+              onChange={setSearchQuery}
+              onSearch={(val) => console.log("Search:", val)}
+              placeholder="Введите артикул, название или бренд..."
             />
-            
-            <div className="mt-4 max-w-3xl">
-              <SearchBar
-                value={searchQuery}
-                onChange={setSearchQuery}
-                onSearch={(val) => console.log("Search:", val)}
-                placeholder="Введите артикул, название или бренд..."
-              />
-            </div>
           </div>
         </div>
 
@@ -262,9 +252,9 @@ export default function Parts() {
             {/* Products Section */}
             <div className="flex-1 min-w-0">
               {/* Toolbar */}
-              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4 mb-6">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
+              <div className="bg-card border border-border rounded-lg p-4 mb-6">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                  <div className="flex items-center gap-4 flex-wrap">
                     <Sheet>
                       <SheetTrigger asChild>
                         <Button variant="outline" className="lg:hidden" data-testid="button-open-filters">
@@ -278,20 +268,20 @@ export default function Parts() {
                     </Sheet>
                     
                     <div className="text-sm">
-                      <span className="text-gray-500 dark:text-gray-400">Найдено:</span>
-                      <span className="font-bold text-gray-900 dark:text-white ml-1">
+                      <span className="text-muted-foreground">Найдено:</span>
+                      <span className="font-bold text-foreground ml-1">
                         {totalProducts.toLocaleString('ru-RU')} товара
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3">
-                    <div className="hidden md:flex items-center gap-1 bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
+                  <div className="flex items-center gap-3 w-full sm:w-auto">
+                    <div className="hidden md:flex items-center gap-1 bg-muted rounded-lg p-1">
                       <Button
                         variant={viewMode === "grid" ? "default" : "ghost"}
                         size="icon"
                         onClick={() => setViewMode("grid")}
-                        className={`h-8 w-8 ${viewMode === "grid" ? "bg-red-600 hover:bg-red-700 text-white shadow-md" : ""}`}
+                        className={`h-8 w-8 ${viewMode === "grid" ? "bg-primary text-primary-foreground" : ""}`}
                       >
                         <Grid3x3 className="h-4 w-4" />
                       </Button>
@@ -299,14 +289,14 @@ export default function Parts() {
                         variant={viewMode === "list" ? "default" : "ghost"}
                         size="icon"
                         onClick={() => setViewMode("list")}
-                        className={`h-8 w-8 ${viewMode === "list" ? "bg-red-600 hover:bg-red-700 text-white shadow-md" : ""}`}
+                        className={`h-8 w-8 ${viewMode === "list" ? "bg-primary text-primary-foreground" : ""}`}
                       >
                         <List className="h-4 w-4" />
                       </Button>
                     </div>
 
                     <Select value={sortBy} onValueChange={setSortBy}>
-                      <SelectTrigger className="w-48 bg-white dark:bg-gray-800" data-testid="select-sort">
+                      <SelectTrigger className="w-full sm:w-48" data-testid="select-sort">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -349,13 +339,13 @@ export default function Parts() {
 
               {/* Pagination */}
               {totalPages > 1 && (
-                <div className="mt-8 bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="text-sm text-gray-600 dark:text-gray-400">
-                      Показано <span className="font-semibold">{((currentPage - 1) * itemsPerPage) + 1}-{Math.min(currentPage * itemsPerPage, totalProducts)}</span> из <span className="font-semibold">{totalProducts.toLocaleString('ru-RU')}</span> товаров
+                <div className="mt-8 bg-card border border-border rounded-lg p-4">
+                  <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div className="text-sm text-muted-foreground">
+                      Показано <span className="font-semibold text-foreground">{((currentPage - 1) * itemsPerPage) + 1}-{Math.min(currentPage * itemsPerPage, totalProducts)}</span> из <span className="font-semibold text-foreground">{totalProducts.toLocaleString('ru-RU')}</span> товаров
                     </div>
                     
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap justify-center">
                       <Button 
                         variant="outline" 
                         size="sm"
@@ -363,7 +353,7 @@ export default function Parts() {
                         onClick={() => setCurrentPage(currentPage - 1)}
                       >
                         <ChevronLeft className="h-4 w-4" />
-                        Назад
+                        <span className="hidden sm:inline ml-1">Назад</span>
                       </Button>
                       
                       <div className="flex items-center gap-1">
@@ -376,7 +366,7 @@ export default function Parts() {
                             >
                               1
                             </Button>
-                            {currentPage > 3 && <span className="px-2 text-gray-500">...</span>}
+                            {currentPage > 3 && <span className="px-2 text-muted-foreground">...</span>}
                           </>
                         )}
                         
@@ -390,7 +380,7 @@ export default function Parts() {
                           </Button>
                         )}
                         
-                        <Button size="sm" className="bg-red-600 text-white hover:bg-red-700">
+                        <Button size="sm" className="bg-primary text-primary-foreground">
                           {currentPage}
                         </Button>
                         
@@ -406,7 +396,7 @@ export default function Parts() {
                         
                         {currentPage < totalPages - 1 && (
                           <>
-                            {currentPage < totalPages - 2 && <span className="px-2 text-gray-500">...</span>}
+                            {currentPage < totalPages - 2 && <span className="px-2 text-muted-foreground">...</span>}
                             <Button 
                               variant="outline" 
                               size="sm"
@@ -424,7 +414,7 @@ export default function Parts() {
                         disabled={currentPage === totalPages}
                         onClick={() => setCurrentPage(currentPage + 1)}
                       >
-                        Вперед
+                        <span className="hidden sm:inline mr-1">Вперед</span>
                         <ChevronRight className="h-4 w-4" />
                       </Button>
                     </div>
