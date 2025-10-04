@@ -52,46 +52,40 @@ export default function ProductCard({
   return (
     <Link href={`/parts/${slug}`}>
       <Card 
-        className="group relative overflow-hidden h-[340px] bg-white hover:shadow-2xl transition-all duration-500 border-0 shadow-md hover:-translate-y-2" 
+        className="group relative overflow-hidden h-[340px] bg-card hover-elevate border border-border transition-all duration-300" 
         data-testid={`card-product-${id}`}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
-        {/* Premium gradient overlay */}
-        <div className={`absolute inset-0 bg-gradient-to-br from-red-600/0 via-transparent to-black/0 opacity-0 group-hover:opacity-5 transition-opacity duration-700 z-10 pointer-events-none`} />
-        
         {/* Badges */}
         <div className="absolute top-2 left-2 z-20 flex flex-col gap-1">
           {dealType === "hot" && (
-            <div className="bg-gradient-to-r from-orange-500 to-red-600 text-white px-2 py-0.5 text-[9px] font-black uppercase rounded-full shadow-lg animate-pulse">
+            <Badge className="bg-gradient-to-r from-orange-500 to-red-600 text-white text-[9px] font-black uppercase shadow-lg">
               🔥 HOT
-            </div>
+            </Badge>
           )}
           {dealType === "free-shipping" && (
-            <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-2 py-0.5 text-[9px] font-black uppercase rounded-full shadow-lg">
+            <Badge className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-[9px] font-black uppercase shadow-lg">
               БЕСПЛАТНАЯ ДОСТАВКА
-            </div>
+            </Badge>
           )}
         </div>
 
         {discount > 0 && (
           <div className="absolute top-2 right-2 z-20">
-            <div className="relative">
-              <div className="absolute inset-0 bg-red-600 rounded-full blur-md opacity-60 animate-pulse" />
-              <div className="relative bg-gradient-to-br from-red-500 to-red-700 text-white px-2 py-1 text-[10px] font-black rounded-full shadow-lg">
-                -{discount}%
-              </div>
-            </div>
+            <Badge className="bg-gradient-to-br from-red-500 to-red-700 text-white text-[10px] font-black shadow-lg">
+              -{discount}%
+            </Badge>
           </div>
         )}
 
         {/* Image Section */}
-        <div className="relative h-[140px] bg-gradient-to-br from-gray-50 to-white p-3 overflow-hidden">
+        <div className="relative h-[140px] bg-muted/30 p-3 overflow-hidden">
           {image ? (
             <img
               src={image}
               alt={name}
-              className={`w-full h-full object-contain transition-all duration-700 ${isHovered ? 'scale-125 rotate-3' : 'scale-100'}`}
+              className={`w-full h-full object-contain transition-all duration-500 ${isHovered ? 'scale-110' : 'scale-100'}`}
               data-testid={`img-product-${id}`}
             />
           ) : (
@@ -105,7 +99,7 @@ export default function ProductCard({
             <Button
               size="sm"
               variant="secondary"
-              className="bg-white/90 hover:bg-white text-xs font-bold shadow-lg transform transition-all duration-300"
+              className="text-xs font-bold shadow-lg"
               onClick={handleAddToCart}
               data-testid={`button-quick-add-${id}`}
             >
@@ -119,18 +113,18 @@ export default function ProductCard({
         <div className="p-3 flex flex-col h-[200px]">
           <div className="flex-1">
             {/* Brand */}
-            <div className="text-[9px] font-bold text-red-600 uppercase tracking-wider mb-1">
+            <div className="text-[9px] font-bold text-primary uppercase tracking-wider mb-1">
               {brand}
             </div>
             
             {/* Product Name */}
-            <h3 className="font-semibold text-[11px] line-clamp-2 text-gray-900 group-hover:text-red-600 transition-colors leading-tight mb-1">
+            <h3 className="font-semibold text-[11px] line-clamp-2 text-foreground group-hover:text-primary transition-colors leading-tight mb-1">
               {name}
             </h3>
             
             {/* SKU */}
             <div className="mb-2">
-              <div className="text-[9px] text-gray-500 font-medium line-clamp-1">
+              <div className="text-[9px] text-muted-foreground font-medium line-clamp-1">
                 Арт. {Array.isArray(sku) ? sku.join(", ") : sku}
               </div>
             </div>
@@ -138,7 +132,7 @@ export default function ProductCard({
             {/* Compatible Models */}
             {compatibleModels && compatibleModels.length > 0 && (
               <div className="mb-2">
-                <div className="text-[8px] text-blue-600 font-medium">
+                <div className="text-[8px] text-blue-600 dark:text-blue-400 font-medium">
                   Подходит: {compatibleModels.slice(0, 2).map(m => `${m.brandName} ${m.modelName}`).join(", ")}
                   {compatibleModels.length > 2 && ` +${compatibleModels.length - 2}`}
                 </div>
@@ -147,14 +141,14 @@ export default function ProductCard({
           </div>
 
           {/* Price & Stock Section */}
-          <div className="pt-2 border-t border-gray-100">
+          <div className="pt-2 border-t border-border">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-baseline gap-1.5">
-                <span className="text-base font-black text-gray-900" data-testid={`text-price-${id}`}>
+                <span className="text-base font-black text-foreground" data-testid={`text-price-${id}`}>
                   {priceCurrentRub.toLocaleString('ru-RU')} ₽
                 </span>
                 {priceOldRub && (
-                  <span className="text-[10px] text-gray-400 line-through">
+                  <span className="text-[10px] text-muted-foreground line-through">
                     {priceOldRub.toLocaleString('ru-RU')}
                   </span>
                 )}
@@ -163,10 +157,10 @@ export default function ProductCard({
               {inStock ? (
                 <div className="flex items-center gap-1">
                   <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
-                  <span className="text-[9px] text-green-600 font-bold">В наличии</span>
+                  <span className="text-[9px] text-green-600 dark:text-green-400 font-bold">В наличии</span>
                 </div>
               ) : (
-                <span className="text-[9px] text-gray-500">2-3 дня</span>
+                <span className="text-[9px] text-muted-foreground">2-3 дня</span>
               )}
             </div>
 
@@ -176,8 +170,8 @@ export default function ProductCard({
               size="sm"
               className={`w-full h-7 text-[10px] font-bold ${
                 inStock 
-                  ? 'bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 shadow-md hover:shadow-xl transition-all duration-300 text-white' 
-                  : 'bg-gray-100 hover:bg-gray-200'
+                  ? 'bg-gradient-to-r from-primary to-primary/90 text-primary-foreground' 
+                  : ''
               }`}
               onClick={handleAddToCart}
               disabled={!inStock}
@@ -200,7 +194,7 @@ export default function ProductCard({
 
         {/* Trending indicator */}
         {discount > 30 && (
-          <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-red-500 to-transparent opacity-50 animate-pulse" />
+          <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-primary to-transparent opacity-50" />
         )}
       </Card>
     </Link>
