@@ -110,7 +110,7 @@ export default function ProductCard({
         </div>
 
         {/* Content Section */}
-        <div className="p-3 flex flex-col flex-1 min-h-[200px]">
+        <div className="p-3 flex flex-col flex-1">
           <div className="flex-1">
             {/* Brand */}
             <div className="text-[9px] font-bold text-primary uppercase tracking-wider mb-1">

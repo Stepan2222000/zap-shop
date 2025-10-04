@@ -63,7 +63,7 @@ export default function FilterSidebar({
     maxPrice;
 
   return (
-    <div className="w-full md:w-72 space-y-4" data-testid="filter-sidebar">
+    <div className="w-full space-y-4" data-testid="filter-sidebar">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold">Фильтры</h2>
         {hasActiveFilters && (
