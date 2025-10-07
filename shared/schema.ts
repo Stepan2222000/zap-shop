@@ -32,6 +32,7 @@ export const vehicleTypes = pgTable("vehicle_types", {
 export const products = pgTable("products", {
   id: serial("id").primaryKey(),
   slug: text("slug").notNull().unique(),
+  smartArticle: varchar("smart_article", { length: 15 }).unique(),
   name: text("name").notNull(),
   brandId: integer("brand_id").notNull().references(() => brands.id),
   sku: text("sku").array().notNull().default(sql`ARRAY[]::text[]`),
