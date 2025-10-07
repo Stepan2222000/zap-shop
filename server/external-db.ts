@@ -1,6 +1,5 @@
 import { neonConfig, neon } from "@neondatabase/serverless";
 import ws from "ws";
-import type { InsertBrand, InsertCategory, InsertVehicleType, InsertProduct } from "@shared/schema";
 
 neonConfig.webSocketConstructor = ws;
 
@@ -29,11 +28,18 @@ export async function testExternalConnection(): Promise<boolean> {
   }
 }
 
-interface ExternalBrand extends InsertBrand {
-  externalId: number;
+export interface ExternalSmartProduct {
+  smart: string;
+  наименование: string;
+  бренд: string;
+  артикул: string;
+  тип_транспорта?: string;
+  область_применения?: string;
+  вес?: number;
+  объем?: number;
 }
 
-export async function fetchExternalBrands(): Promise<ExternalBrand[]> {
+export async function fetchExternalSmartProducts(): Promise<ExternalSmartProduct[]> {
   if (!externalDbUrl) {
     throw new Error("External database URL not configured");
   }
@@ -43,137 +49,38 @@ export async function fetchExternalBrands(): Promise<ExternalBrand[]> {
   try {
     const result = await sql`
       SELECT 
-        id,
-        name,
-        logo_url,
-        LOWER(REGEXP_REPLACE(name, '[^a-zA-Z0-9]+', '-', 'g')) as slug
-      FROM brands
+        smart,
+        наименование,
+        бренд,
+        артикул,
+        тип_транспорта,
+        область_применения,
+        вес,
+        объем
+      FROM smart
     `;
     
     return result.map(row => ({
-      externalId: Number(row.id),
-      name: row.name,
-      slug: row.slug,
-      logoUrl: row.logo_url || null,
+      smart: row.smart,
+      наименование: row.наименование,
+      бренд: row.бренд,
+      артикул: row.артикул,
+      тип_транспорта: row.тип_транспорта || undefined,
+      область_применения: row.область_применения || undefined,
+      вес: row.вес ? Number(row.вес) : undefined,
+      объем: row.объем ? Number(row.объем) : undefined,
     }));
   } catch (error) {
-    console.error("Error fetching external brands:", error);
-    throw new Error("Failed to fetch brands from external database");
+    console.error("Error fetching external smart products:", error);
+    throw new Error("Failed to fetch smart products from external database");
   }
 }
 
-interface ExternalCategory extends InsertCategory {
-  externalId: number;
-}
-
-export async function fetchExternalCategories(): Promise<ExternalCategory[]> {
-  if (!externalDbUrl) {
-    throw new Error("External database URL not configured");
-  }
-
-  const sql = neon(externalDbUrl);
+export function parseArrayField(field: string | null | undefined): string[] {
+  if (!field) return [];
   
-  try {
-    const result = await sql`
-      SELECT 
-        id,
-        name,
-        LOWER(REGEXP_REPLACE(name, '[^a-zA-Z0-9]+', '-', 'g')) as slug
-      FROM categories
-    `;
-    
-    return result.map(row => ({
-      externalId: Number(row.id),
-      name: row.name,
-      slug: row.slug,
-    }));
-  } catch (error) {
-    console.error("Error fetching external categories:", error);
-    throw new Error("Failed to fetch categories from external database");
-  }
-}
-
-interface ExternalVehicleType extends InsertVehicleType {
-  externalId: number;
-}
-
-export async function fetchExternalVehicleTypes(): Promise<ExternalVehicleType[]> {
-  if (!externalDbUrl) {
-    throw new Error("External database URL not configured");
-  }
-
-  const sql = neon(externalDbUrl);
-  
-  try {
-    const result = await sql`
-      SELECT 
-        id,
-        name,
-        LOWER(REGEXP_REPLACE(name, '[^a-zA-Z0-9]+', '-', 'g')) as slug
-      FROM vehicle_types
-    `;
-    
-    return result.map(row => ({
-      externalId: Number(row.id),
-      name: row.name,
-      slug: row.slug,
-    }));
-  } catch (error) {
-    console.error("Error fetching external vehicle types:", error);
-    throw new Error("Failed to fetch vehicle types from external database");
-  }
-}
-
-interface ExternalProduct {
-  name: string;
-  sku: string | string[];
-  price: number;
-  description: string;
-  brand_id: number;
-  category_id?: number;
-  vehicle_type_id?: number;
-  images: string[];
-  in_stock: boolean;
-  quantity_available?: number;
-}
-
-export async function fetchExternalProducts(): Promise<ExternalProduct[]> {
-  if (!externalDbUrl) {
-    throw new Error("External database URL not configured");
-  }
-
-  const sql = neon(externalDbUrl);
-  
-  try {
-    const result = await sql`
-      SELECT 
-        name,
-        sku,
-        price,
-        description,
-        brand_id,
-        category_id,
-        vehicle_type_id,
-        images,
-        in_stock,
-        quantity_available
-      FROM products
-    `;
-    
-    return result.map(row => ({
-      name: row.name,
-      sku: row.sku,
-      price: Number(row.price),
-      description: row.description || '',
-      brand_id: Number(row.brand_id),
-      category_id: row.category_id ? Number(row.category_id) : undefined,
-      vehicle_type_id: row.vehicle_type_id ? Number(row.vehicle_type_id) : undefined,
-      images: Array.isArray(row.images) ? row.images : [],
-      in_stock: Boolean(row.in_stock),
-      quantity_available: row.quantity_available ? Number(row.quantity_available) : undefined,
-    }));
-  } catch (error) {
-    console.error("Error fetching external products:", error);
-    throw new Error("Failed to fetch products from external database");
-  }
+  return field
+    .split(',')
+    .map(item => item.trim())
+    .filter(item => item.length > 0);
 }

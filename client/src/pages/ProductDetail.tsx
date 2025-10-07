@@ -31,13 +31,13 @@ export default function ProductDetail() {
   const cartItemCount = cartData?.reduce((sum, item) => sum + item.quantity, 0) || 0;
 
   const addToCartMutation = useMutation({
-    mutationFn: async (data: { productId: number; quantity: number }) =>
+    mutationFn: async (data: { productId: number; quantity: number; isInternationalOrder: boolean }) =>
       apiRequest("POST", "/api/cart", data),
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
       toast({
         title: "Товар добавлен в корзину",
-        description: `Количество: ${quantity} шт`,
+        description: `Количество: ${quantity} шт (${variables.isInternationalOrder ? "Международный заказ" : "Локальная доставка"})`,
       });
       setQuantity(1);
     },
@@ -50,11 +50,12 @@ export default function ProductDetail() {
     },
   });
 
-  const handleAddToCart = () => {
+  const handleAddToCart = (isInternational: boolean) => {
     if (product) {
       addToCartMutation.mutate({
         productId: parseInt(product.id),
         quantity,
+        isInternationalOrder: isInternational,
       });
     }
   };
@@ -193,16 +194,36 @@ export default function ProductDetail() {
                   </div>
                 </div>
 
-                <Button
-                  size="lg"
-                  className="w-full"
-                  disabled={!product.inStock || addToCartMutation.isPending}
-                  onClick={handleAddToCart}
-                  data-testid="button-add-to-cart"
-                >
-                  <ShoppingCart className="h-5 w-5 mr-2" />
-                  {addToCartMutation.isPending ? "Добавление..." : "Добавить в корзину"}
-                </Button>
+                {product.inStock ? (
+                  <Button
+                    size="lg"
+                    className="w-full"
+                    disabled={addToCartMutation.isPending}
+                    onClick={() => handleAddToCart(false)}
+                    data-testid="button-add-to-cart-local"
+                  >
+                    <ShoppingCart className="h-5 w-5 mr-2" />
+                    <div className="flex flex-col items-start text-left">
+                      <span className="font-bold">{product.priceLocalRub.toLocaleString("ru-RU")} ₽</span>
+                      <span className="text-xs opacity-80">В наличии • {product.deliveryTimeLocal || "~3-5 дней"}</span>
+                    </div>
+                  </Button>
+                ) : (
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className="w-full"
+                    disabled={addToCartMutation.isPending}
+                    onClick={() => handleAddToCart(true)}
+                    data-testid="button-add-to-cart-international"
+                  >
+                    <ShoppingCart className="h-5 w-5 mr-2" />
+                    <div className="flex flex-col items-start text-left">
+                      <span className="font-bold">{product.priceInternationalRub.toLocaleString("ru-RU")} ₽</span>
+                      <span className="text-xs opacity-80">Под заказ • {product.deliveryTimeInternational || "~14-21 день"}</span>
+                    </div>
+                  </Button>
+                )}
 
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div className="flex items-center gap-2 text-muted-foreground">

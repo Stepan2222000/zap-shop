@@ -4,7 +4,7 @@ import { storage } from "./storage";
 import { insertProductSchema, insertBrandSchema, insertCompatibleModelSchema, insertCartItemSchema, insertSiteSettingSchema, insertCategorySchema, insertVehicleTypeSchema } from "@shared/schema";
 import { z } from "zod";
 import { transformProducts } from "./api-helpers";
-import { setExternalDbUrl, testExternalConnection, fetchExternalBrands, fetchExternalCategories, fetchExternalVehicleTypes, fetchExternalProducts } from "./external-db";
+import { setExternalDbUrl, testExternalConnection, fetchExternalSmartProducts, parseArrayField } from "./external-db";
 import "./types";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -250,12 +250,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get compatible models
       const compatibleModels = await storage.getCompatibleModelsForProducts([product.id]);
       
-      const { id, brandId, priceCurrentRub, priceOldRub, rating, ...rest } = product;
+      const { id, brandId, priceLocalRub, priceInternationalRub, rating, ...rest } = product;
       const transformed = {
         ...rest,
         id: String(id),
-        priceCurrentRub: parseFloat(priceCurrentRub),
-        priceOldRub: priceOldRub ? parseFloat(priceOldRub) : null,
+        priceLocalRub: parseFloat(priceLocalRub),
+        priceInternationalRub: parseFloat(priceInternationalRub),
         rating: rating ? parseFloat(rating) : null,
         brand: brandName,
         compatibleModels: compatibleModels,
@@ -491,147 +491,181 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/sync/products", async (req, res) => {
     try {
-      // Load external DB URL from settings
-      const externalDbSetting = await storage.getSetting("external_db_url");
-      if (!externalDbSetting?.value) {
-        return res.status(400).json({ error: "External database URL not configured" });
+      // Build external DB URL from settings
+      const host = await storage.getSetting("external_db_host");
+      const port = await storage.getSetting("external_db_port");
+      const database = await storage.getSetting("external_db_database");
+      const user = await storage.getSetting("external_db_user");
+      const password = await storage.getSetting("external_db_password");
+
+      if (!host || !port || !database || !user || !password) {
+        return res.status(400).json({ error: "External database settings not configured" });
       }
 
-      setExternalDbUrl(externalDbSetting.value);
+      const externalDbUrl = `postgresql://${user.value}:${password.value}@${host.value}:${port.value}/${database.value}`;
+      setExternalDbUrl(externalDbUrl);
 
-      // Fetch data from external database
-      console.log("Fetching brands from external DB...");
-      const externalBrands = await fetchExternalBrands();
-      
-      console.log("Fetching categories from external DB...");
-      const externalCategories = await fetchExternalCategories();
-      
-      console.log("Fetching vehicle types from external DB...");
-      const externalVehicleTypes = await fetchExternalVehicleTypes();
-      
-      console.log("Fetching products from external DB...");
-      const externalProducts = await fetchExternalProducts();
+      // Fetch smart products from external database
+      console.log("Fetching smart products from external DB...");
+      const smartProducts = await fetchExternalSmartProducts();
+      console.log(`Fetched ${smartProducts.length} smart products`);
 
-      // Import brands and create mapping
-      const brandIdMapping = new Map<number, number>();
-      let brandsImported = 0;
-      
-      for (const externalBrand of externalBrands) {
-        const existingBrand = await storage.getBrandBySlug(externalBrand.slug);
-        if (existingBrand) {
-          brandIdMapping.set(externalBrand.externalId, existingBrand.id);
-        } else {
-          const { externalId, ...brandData } = externalBrand;
-          const newBrand = await storage.createBrand(brandData);
-          brandIdMapping.set(externalId, newBrand.id);
-          brandsImported++;
-        }
-      }
+      let brandsCreated = 0;
+      let categoriesCreated = 0;
+      let vehicleTypesCreated = 0;
+      let productsCreated = 0;
+      let productsUpdated = 0;
+      let productsSkipped = 0;
 
-      // Import categories and create mapping
-      const categoryIdMapping = new Map<number, number>();
-      let categoriesImported = 0;
-      
-      for (const externalCategory of externalCategories) {
-        const existingCategory = (await storage.getCategories()).find(c => c.slug === externalCategory.slug);
-        if (existingCategory) {
-          categoryIdMapping.set(externalCategory.externalId, existingCategory.id);
-        } else {
-          const { externalId, ...categoryData } = externalCategory;
-          const newCategory = await storage.createCategory(categoryData);
-          categoryIdMapping.set(externalId, newCategory.id);
-          categoriesImported++;
-        }
-      }
+      // Get all existing data for lookups
+      const allBrands = await storage.getBrands();
+      const allCategories = await storage.getCategories();
+      const allVehicleTypes = await storage.getVehicleTypes();
 
-      // Import vehicle types and create mapping
-      const vehicleTypeIdMapping = new Map<number, number>();
-      let vehicleTypesImported = 0;
-      
-      for (const externalVehicleType of externalVehicleTypes) {
-        const existingVehicleType = (await storage.getVehicleTypes()).find(vt => vt.slug === externalVehicleType.slug);
-        if (existingVehicleType) {
-          vehicleTypeIdMapping.set(externalVehicleType.externalId, existingVehicleType.id);
-        } else {
-          const { externalId, ...vehicleTypeData } = externalVehicleType;
-          const newVehicleType = await storage.createVehicleType(vehicleTypeData);
-          vehicleTypeIdMapping.set(externalId, newVehicleType.id);
-          vehicleTypesImported++;
-        }
-      }
+      for (const smartProduct of smartProducts) {
+        try {
+          // Parse brand names (comma-separated)
+          const brandNames = parseArrayField(smartProduct.бренд);
+          if (brandNames.length === 0) {
+            console.warn(`No brands found for smart article: ${smartProduct.smart}`);
+            productsSkipped++;
+            continue;
+          }
 
-      // Import products
-      let productsImported = 0;
-      
-      for (const externalProduct of externalProducts) {
-        // Generate slug from name
-        const slug = externalProduct.name.toLowerCase()
-          .replace(/[^a-z0-9\s-]/g, '')
-          .replace(/\s+/g, '-');
+          // Use first brand as primary (one smart = one product with one brandId)
+          const primaryBrandName = brandNames[0];
+          
+          // Find or create primary brand
+          let primaryBrand = allBrands.find(b => b.name.toLowerCase() === primaryBrandName.toLowerCase());
+          if (!primaryBrand) {
+            const slug = primaryBrandName.toLowerCase()
+              .replace(/[^a-z0-9\s-]/g, '')
+              .replace(/\s+/g, '-');
+            
+            primaryBrand = await storage.createBrand({
+              name: primaryBrandName,
+              slug,
+              logoUrl: null,
+            });
+            allBrands.push(primaryBrand);
+            brandsCreated++;
+          }
 
-        // Map IDs from external to internal
-        const brandId = brandIdMapping.get(externalProduct.brand_id);
-        if (!brandId) {
-          console.warn(`Brand ID ${externalProduct.brand_id} not found for product: ${externalProduct.name}`);
-          continue;
-        }
+          // Parse SKUs (comma-separated)
+          const skuArray = parseArrayField(smartProduct.артикул);
+          if (skuArray.length === 0) {
+            console.warn(`No SKUs found for smart article: ${smartProduct.smart}`);
+            productsSkipped++;
+            continue;
+          }
 
-        const categoryId = externalProduct.category_id 
-          ? categoryIdMapping.get(externalProduct.category_id) 
-          : null;
-        
-        const vehicleTypeId = externalProduct.vehicle_type_id 
-          ? vehicleTypeIdMapping.get(externalProduct.vehicle_type_id) 
-          : null;
+          // Find or create vehicle type
+          let vehicleTypeId: number | null = null;
+          if (smartProduct.тип_транспорта) {
+            let vehicleType = allVehicleTypes.find(vt => 
+              vt.name.toLowerCase() === smartProduct.тип_транспорта!.toLowerCase()
+            );
+            
+            if (!vehicleType) {
+              const slug = smartProduct.тип_транспорта.toLowerCase()
+                .replace(/[^a-z0-9\s-]/g, '')
+                .replace(/\s+/g, '-');
+              
+              vehicleType = await storage.createVehicleType({
+                name: smartProduct.тип_транспорта,
+                slug,
+              });
+              allVehicleTypes.push(vehicleType);
+              vehicleTypesCreated++;
+            }
+            vehicleTypeId = vehicleType.id;
+          }
 
-        // Ensure sku is array
-        const skuArray = Array.isArray(externalProduct.sku) 
-          ? externalProduct.sku 
-          : [externalProduct.sku];
+          // Find or create category
+          let categoryId: number | null = null;
+          if (smartProduct.область_применения) {
+            let category = allCategories.find(c => 
+              c.name.toLowerCase() === smartProduct.область_применения!.toLowerCase()
+            );
+            
+            if (!category) {
+              const slug = smartProduct.область_применения.toLowerCase()
+                .replace(/[^a-z0-9\s-]/g, '')
+                .replace(/\s+/g, '-');
+              
+              category = await storage.createCategory({
+                name: smartProduct.область_применения,
+                slug,
+              });
+              allCategories.push(category);
+              categoriesCreated++;
+            }
+            categoryId = category.id;
+          }
 
-        // Check if product already exists by slug
-        const existingProduct = await storage.getProductBySlug(slug);
-        
-        if (existingProduct) {
-          // Update existing product
-          await storage.updateProduct(existingProduct.id, {
-            name: externalProduct.name,
-            sku: skuArray,
-            priceCurrentRub: externalProduct.price.toString(),
-            descriptionShort: externalProduct.description,
-            brandId,
-            categoryId,
-            vehicleTypeId,
-            images: externalProduct.images,
-            inStock: externalProduct.in_stock,
-            quantityAvailable: externalProduct.quantity_available || null,
-          });
-        } else {
-          // Create new product
-          await storage.createProduct({
-            name: externalProduct.name,
-            slug,
-            sku: skuArray,
-            priceCurrentRub: externalProduct.price.toString(),
-            descriptionShort: externalProduct.description,
-            brandId,
-            categoryId,
-            vehicleTypeId,
-            images: externalProduct.images,
-            inStock: externalProduct.in_stock,
-            quantityAvailable: externalProduct.quantity_available || undefined,
-          });
-          productsImported++;
+          // Generate product slug
+          const slug = smartProduct.наименование.toLowerCase()
+            .replace(/[^a-zа-я0-9\s-]/gi, '')
+            .replace(/\s+/g, '-')
+            .substring(0, 100);
+
+          // Check if product exists by smartArticle
+          const existingProductsResult = await storage.getProducts();
+          const existingProduct = existingProductsResult.products.find(p => p.smartArticle === smartProduct.smart);
+
+          // Get default delivery times
+          const deliveryLocal = await storage.getSetting("delivery_time_local_default");
+          const deliveryInternational = await storage.getSetting("delivery_time_international_default");
+
+          if (existingProduct) {
+            // Update existing product
+            await storage.updateProduct(existingProduct.id, {
+              name: smartProduct.наименование,
+              sku: skuArray,
+              descriptionShort: smartProduct.наименование,
+              brandId: primaryBrand.id,
+              categoryId,
+              vehicleTypeId,
+              deliveryTimeLocal: deliveryLocal?.value || '~3-5 дней',
+              deliveryTimeInternational: deliveryInternational?.value || '~14-21 день',
+            });
+            productsUpdated++;
+          } else {
+            // Create new product with default prices
+            await storage.createProduct({
+              name: smartProduct.наименование,
+              slug: `${slug}-${smartProduct.smart}`,
+              smartArticle: smartProduct.smart,
+              sku: skuArray,
+              descriptionShort: smartProduct.наименование,
+              brandId: primaryBrand.id,
+              categoryId: categoryId || undefined,
+              vehicleTypeId: vehicleTypeId || undefined,
+              priceLocalRub: '0',
+              priceInternationalRub: '0',
+              inStock: false,
+              quantityAvailable: 0,
+              images: [],
+              deliveryTimeLocal: deliveryLocal?.value || '~3-5 дней',
+              deliveryTimeInternational: deliveryInternational?.value || '~14-21 день',
+            });
+            productsCreated++;
+          }
+        } catch (error) {
+          console.error(`Error processing smart product ${smartProduct.smart}:`, error);
+          productsSkipped++;
         }
       }
 
       res.json({
         success: true,
-        brandsImported,
-        categoriesImported,
-        vehicleTypesImported,
-        productsImported,
-        totalProducts: externalProducts.length,
+        brandsCreated,
+        categoriesCreated,
+        vehicleTypesCreated,
+        productsCreated,
+        productsUpdated,
+        productsSkipped,
+        totalSmartProducts: smartProducts.length,
       });
     } catch (error) {
       console.error("Sync error:", error);

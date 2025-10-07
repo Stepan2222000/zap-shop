@@ -280,7 +280,13 @@ function SettingItem({
 
 function SyncTab() {
   const { toast } = useToast();
-  const [externalDbUrl, setExternalDbUrl] = useState("");
+  const [dbConfig, setDbConfig] = useState({
+    host: "",
+    port: "",
+    database: "",
+    user: "",
+    password: ""
+  });
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncResult, setSyncResult] = useState<any>(null);
 
@@ -288,24 +294,56 @@ function SyncTab() {
     queryKey: ["/api/settings"],
   });
 
-  const externalDbSetting = settings.find(s => s.key === "external_db_url");
+  const hostSetting = settings.find(s => s.key === "external_db_host");
+  const portSetting = settings.find(s => s.key === "external_db_port");
+  const databaseSetting = settings.find(s => s.key === "external_db_database");
+  const userSetting = settings.find(s => s.key === "external_db_user");
+  const passwordSetting = settings.find(s => s.key === "external_db_password");
 
-  const saveExternalDbMutation = useMutation({
-    mutationFn: async (url: string) => {
-      return await apiRequest("POST", "/api/settings", {
-        key: "external_db_url",
-        value: url,
-        description: "Connection string для внешней PostgreSQL базы данных"
-      });
+  const saveSettingMutation = useMutation({
+    mutationFn: async (data: { key: string; value: string; description: string }) => {
+      return await apiRequest("POST", "/api/settings", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/settings"] });
-      toast({ title: "Connection string сохранен" });
-    },
-    onError: () => {
-      toast({ title: "Ошибка сохранения", variant: "destructive" });
     },
   });
+
+  const handleSaveConnection = async () => {
+    try {
+      await Promise.all([
+        saveSettingMutation.mutateAsync({
+          key: "external_db_host",
+          value: dbConfig.host || hostSetting?.value || "81.30.105.134",
+          description: "Хост внешней БД для синхронизации"
+        }),
+        saveSettingMutation.mutateAsync({
+          key: "external_db_port",
+          value: dbConfig.port || portSetting?.value || "5403",
+          description: "Порт внешней БД"
+        }),
+        saveSettingMutation.mutateAsync({
+          key: "external_db_database",
+          value: dbConfig.database || databaseSetting?.value || "parts_admin",
+          description: "Название внешней БД"
+        }),
+        saveSettingMutation.mutateAsync({
+          key: "external_db_user",
+          value: dbConfig.user || userSetting?.value || "admin",
+          description: "Пользователь внешней БД"
+        }),
+        saveSettingMutation.mutateAsync({
+          key: "external_db_password",
+          value: dbConfig.password || passwordSetting?.value || "",
+          description: "Пароль внешней БД"
+        }),
+      ]);
+      toast({ title: "Настройки подключения сохранены" });
+      setDbConfig({ host: "", port: "", database: "", user: "", password: "" });
+    } catch (error) {
+      toast({ title: "Ошибка сохранения", variant: "destructive" });
+    }
+  };
 
   const testConnectionMutation = useMutation({
     mutationFn: async () => {
@@ -341,7 +379,7 @@ function SyncTab() {
       queryClient.invalidateQueries({ queryKey: ["/api/vehicle-types"] });
       toast({ 
         title: "Синхронизация завершена", 
-        description: `Импортировано товаров: ${data.productsImported || 0}` 
+        description: `Создано: ${data.productsCreated || 0}, Обновлено: ${data.productsUpdated || 0}` 
       });
     },
     onError: (error: any) => {
@@ -354,13 +392,7 @@ function SyncTab() {
     },
   });
 
-  const handleSaveConnectionString = () => {
-    if (!externalDbUrl.trim()) {
-      toast({ title: "Введите connection string", variant: "destructive" });
-      return;
-    }
-    saveExternalDbMutation.mutate(externalDbUrl);
-  };
+  const hasConnection = hostSetting && portSetting && databaseSetting && userSetting && passwordSetting;
 
   return (
     <div className="space-y-6">
@@ -371,48 +403,98 @@ function SyncTab() {
             <div>
               <CardTitle>Подключение к внешней базе данных</CardTitle>
               <CardDescription>
-                Настройте подключение к вашей локальной PostgreSQL базе данных для синхронизации товаров
+                Настройте подключение к внешней PostgreSQL базе данных для синхронизации товаров
               </CardDescription>
             </div>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="db-host">Хост</Label>
+              <Input
+                id="db-host"
+                data-testid="input-db-host"
+                placeholder={hostSetting?.value || "81.30.105.134"}
+                value={dbConfig.host}
+                onChange={(e) => setDbConfig(prev => ({ ...prev, host: e.target.value }))}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="db-port">Порт</Label>
+              <Input
+                id="db-port"
+                data-testid="input-db-port"
+                placeholder={portSetting?.value || "5403"}
+                value={dbConfig.port}
+                onChange={(e) => setDbConfig(prev => ({ ...prev, port: e.target.value }))}
+              />
+            </div>
+          </div>
+
           <div className="space-y-2">
-            <Label htmlFor="external-db-url">PostgreSQL Connection String</Label>
+            <Label htmlFor="db-database">База данных</Label>
             <Input
-              id="external-db-url"
-              data-testid="input-external-db-url"
-              type="password"
-              placeholder="postgresql://user:password@localhost:5432/database"
-              value={externalDbUrl || externalDbSetting?.value || ""}
-              onChange={(e) => setExternalDbUrl(e.target.value)}
-              className="font-mono text-sm"
+              id="db-database"
+              data-testid="input-db-database"
+              placeholder={databaseSetting?.value || "parts_admin"}
+              value={dbConfig.database}
+              onChange={(e) => setDbConfig(prev => ({ ...prev, database: e.target.value }))}
             />
-            <p className="text-sm text-muted-foreground">
-              Формат: postgresql://username:password@host:port/database
-            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="db-user">Пользователь</Label>
+              <Input
+                id="db-user"
+                data-testid="input-db-user"
+                placeholder={userSetting?.value || "admin"}
+                value={dbConfig.user}
+                onChange={(e) => setDbConfig(prev => ({ ...prev, user: e.target.value }))}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="db-password">Пароль</Label>
+              <Input
+                id="db-password"
+                data-testid="input-db-password"
+                type="password"
+                placeholder="••••••••"
+                value={dbConfig.password}
+                onChange={(e) => setDbConfig(prev => ({ ...prev, password: e.target.value }))}
+              />
+            </div>
           </div>
           
           <div className="flex gap-2">
             <Button 
-              onClick={handleSaveConnectionString}
-              disabled={saveExternalDbMutation.isPending}
+              onClick={handleSaveConnection}
+              disabled={saveSettingMutation.isPending}
               data-testid="button-save-connection"
             >
               <Save className="w-4 h-4 mr-2" />
-              {saveExternalDbMutation.isPending ? "Сохранение..." : "Сохранить"}
+              {saveSettingMutation.isPending ? "Сохранение..." : "Сохранить настройки"}
             </Button>
             
             <Button 
               variant="outline"
               onClick={() => testConnectionMutation.mutate()}
-              disabled={!externalDbSetting?.value || testConnectionMutation.isPending}
+              disabled={!hasConnection || testConnectionMutation.isPending}
               data-testid="button-test-connection"
             >
               <Database className="w-4 h-4 mr-2" />
               {testConnectionMutation.isPending ? "Проверка..." : "Проверить подключение"}
             </Button>
           </div>
+
+          {hasConnection && (
+            <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+              <p className="text-sm text-green-800">
+                <strong>Текущее подключение:</strong> {userSetting?.value}@{hostSetting?.value}:{portSetting?.value}/{databaseSetting?.value}
+              </p>
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -432,18 +514,21 @@ function SyncTab() {
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-2">
             <h4 className="font-semibold text-blue-900">Требования к структуре внешней БД:</h4>
             <ul className="text-sm text-blue-800 space-y-1 list-disc list-inside">
-              <li>Таблица <code className="bg-blue-100 px-1">products</code> с полями: name, sku, price, description, brand_id, category_id, vehicle_type_id, images, in_stock, quantity_available</li>
-              <li>Таблица <code className="bg-blue-100 px-1">brands</code> с полями: name, logo_url</li>
-              <li>Таблица <code className="bg-blue-100 px-1">categories</code> с полем: name</li>
-              <li>Таблица <code className="bg-blue-100 px-1">vehicle_types</code> с полем: name</li>
-              <li>Поле images должно быть массивом URL (text[])</li>
-              <li>Поле sku может быть массивом артикулов (text[]) или одним значением (text)</li>
+              <li>Таблица <code className="bg-blue-100 px-1">smart</code> с полями:</li>
+              <li className="ml-6">• <code>smart</code> (varchar) - уникальный идентификатор</li>
+              <li className="ml-6">• <code>наименование</code> (varchar) - название запчасти</li>
+              <li className="ml-6">• <code>бренд</code> (varchar) - бренды через запятую</li>
+              <li className="ml-6">• <code>артикул</code> (varchar) - артикулы через запятую</li>
+              <li className="ml-6">• <code>тип_транспорта</code> (varchar, опционально)</li>
+              <li className="ml-6">• <code>область_применения</code> (varchar, опционально)</li>
+              <li>Один smart артикул = одна карточка товара</li>
+              <li>Цены управляются в админке (не берутся из внешней БД)</li>
             </ul>
           </div>
 
           <Button 
             onClick={() => syncProductsMutation.mutate()}
-            disabled={!externalDbSetting?.value || isSyncing}
+            disabled={!hasConnection || isSyncing}
             className="w-full"
             size="lg"
             data-testid="button-sync-products"
