@@ -12,13 +12,13 @@ export async function transformProduct(
   getBrandName: (brandId: number) => Promise<string>
 ): Promise<ProductResponse> {
   const brand = await getBrandName(product.brandId);
-  const { id, brandId, priceCurrentRub, priceOldRub, rating, dealType, ...rest } = product;
+  const { id, brandId, priceLocalRub, priceInternationalRub, rating, dealType, ...rest } = product;
   
   return {
     ...rest,
     id: String(id),
-    priceCurrentRub: parseFloat(priceCurrentRub),
-    priceOldRub: priceOldRub ? parseFloat(priceOldRub) : null,
+    priceLocalRub: parseFloat(priceLocalRub),
+    priceInternationalRub: parseFloat(priceInternationalRub),
     rating: rating ? parseFloat(rating) : null,
     dealType: (dealType === "hot" || dealType === "free-shipping") ? dealType : null,
     brand,
@@ -55,8 +55,10 @@ export async function transformProducts(
     name: product.name,
     sku: product.sku,
     descriptionShort: product.descriptionShort,
-    priceCurrentRub: parseFloat(product.priceCurrentRub),
-    priceOldRub: product.priceOldRub ? parseFloat(product.priceOldRub) : null,
+    priceLocalRub: parseFloat(product.priceLocalRub),
+    priceInternationalRub: parseFloat(product.priceInternationalRub),
+    deliveryTimeLocal: product.deliveryTimeLocal,
+    deliveryTimeInternational: product.deliveryTimeInternational,
     inStock: product.inStock,
     quantityAvailable: product.quantityAvailable,
     categoryId: product.categoryId,

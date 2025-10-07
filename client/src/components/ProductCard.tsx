@@ -12,8 +12,8 @@ interface ProductCardProps {
   name: string;
   brand: string;
   sku: string | string[];
-  priceCurrentRub: number;
-  priceOldRub?: number | null;
+  priceLocalRub: number;
+  priceInternationalRub: number;
   inStock: boolean | null;
   image?: string;
   onAddToCart?: (id: string) => void;
@@ -28,8 +28,8 @@ export default function ProductCard({
   name,
   brand,
   sku,
-  priceCurrentRub,
-  priceOldRub,
+  priceLocalRub,
+  priceInternationalRub,
   inStock,
   image,
   onAddToCart,
@@ -47,7 +47,7 @@ export default function ProductCard({
     setTimeout(() => setJustAdded(false), 2000);
   };
 
-  const discount = priceOldRub ? Math.round((1 - priceCurrentRub / priceOldRub) * 100) : 0;
+  const displayPrice = (inStock ? priceLocalRub : priceInternationalRub) || priceInternationalRub || priceLocalRub || 0;
 
   return (
     <Link href={`/parts/${slug}`}>
@@ -71,13 +71,6 @@ export default function ProductCard({
           )}
         </div>
 
-        {discount > 0 && (
-          <div className="absolute top-2 right-2 z-20">
-            <Badge className="bg-gradient-to-br from-red-500 to-red-700 text-white text-[10px] font-black shadow-lg">
-              -{discount}%
-            </Badge>
-          </div>
-        )}
 
         {/* Image Section */}
         <div className="relative h-[140px] shrink-0 bg-muted/30 p-3 overflow-hidden">
@@ -145,13 +138,8 @@ export default function ProductCard({
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-baseline gap-1.5">
                 <span className="text-base font-black text-foreground" data-testid={`text-price-${id}`}>
-                  {priceCurrentRub.toLocaleString('ru-RU')} ₽
+                  {displayPrice.toLocaleString('ru-RU')} ₽
                 </span>
-                {priceOldRub && (
-                  <span className="text-[10px] text-muted-foreground line-through">
-                    {priceOldRub.toLocaleString('ru-RU')}
-                  </span>
-                )}
               </div>
               
               {inStock ? (
@@ -191,11 +179,6 @@ export default function ProductCard({
             </Button>
           </div>
         </div>
-
-        {/* Trending indicator */}
-        {discount > 30 && (
-          <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-primary to-transparent opacity-50" />
-        )}
       </Card>
     </Link>
   );

@@ -36,10 +36,12 @@ export const products = pgTable("products", {
   brandId: integer("brand_id").notNull().references(() => brands.id),
   sku: text("sku").array().notNull().default(sql`ARRAY[]::text[]`),
   descriptionShort: text("description_short"),
-  priceCurrentRub: decimal("price_current_rub", { precision: 10, scale: 2 }).notNull(),
-  priceOldRub: decimal("price_old_rub", { precision: 10, scale: 2 }),
-  inStock: boolean("in_stock").default(true),
+  priceLocalRub: decimal("price_local_rub", { precision: 10, scale: 2 }).notNull(),
+  priceInternationalRub: decimal("price_international_rub", { precision: 10, scale: 2 }).notNull(),
+  inStock: boolean("in_stock").default(false),
   quantityAvailable: integer("quantity_available").default(0),
+  deliveryTimeLocal: text("delivery_time_local"),
+  deliveryTimeInternational: text("delivery_time_international"),
   categoryId: integer("category_id").references(() => categories.id),
   vehicleTypeId: integer("vehicle_type_id").references(() => vehicleTypes.id),
   images: text("images").array().default(sql`ARRAY[]::text[]`),
@@ -67,6 +69,7 @@ export const cartItems = pgTable("cart_items", {
   sessionId: text("session_id").notNull().references(() => cartSessions.id, { onDelete: 'cascade' }),
   productId: integer("product_id").notNull().references(() => products.id),
   quantity: integer("quantity").notNull().default(1),
+  isInternationalOrder: boolean("is_international_order").default(false).notNull(),
   addedAt: timestamp("added_at").defaultNow(),
 });
 
@@ -101,8 +104,10 @@ export const insertProductSchema = createInsertSchema(products).omit({
   createdAt: true,
 }).extend({
   sku: z.array(z.string().min(1, "Артикул не может быть пустым")).min(1, "Необходим хотя бы один артикул"),
-  priceCurrentRub: z.string().or(z.number()),
-  priceOldRub: z.string().or(z.number()).optional(),
+  priceLocalRub: z.string().or(z.number()),
+  priceInternationalRub: z.string().or(z.number()),
+  deliveryTimeLocal: z.string().optional(),
+  deliveryTimeInternational: z.string().optional(),
   rating: z.string().or(z.number()).optional(),
 });
 

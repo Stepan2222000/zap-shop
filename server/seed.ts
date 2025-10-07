@@ -1,10 +1,11 @@
 import { db } from "./db";
-import { brands, categories, vehicleTypes, products, compatibleModels } from "@shared/schema";
+import { brands, categories, vehicleTypes, products, compatibleModels, cartItems } from "@shared/schema";
 
 async function seed() {
   console.log("🌱 Starting database seed...");
 
-  // Clear existing data
+  // Clear existing data (order matters due to foreign keys)
+  await db.delete(cartItems);
   await db.delete(compatibleModels);
   await db.delete(products);
   await db.delete(brands);
@@ -58,8 +59,8 @@ async function seed() {
       brandId: insertedBrands[0].id,
       sku: ["278003041"],
       descriptionShort: "Оригинальный масляный фильтр Yamaha для 4-тактных двигателей. Обеспечивает надежную фильтрацию масла и защиту двигателя.",
-      priceCurrentRub: "1250.00",
-      priceOldRub: "1500.00",
+      priceLocalRub: "1250.00",
+      priceInternationalRub: "1500.00",
       inStock: true,
       quantityAvailable: 24,
       categoryId: insertedCategories[0].id,
@@ -73,7 +74,8 @@ async function seed() {
       brandId: insertedBrands[1].id,
       sku: ["45022-K01"],
       descriptionShort: "Оригинальные тормозные колодки Honda для спортбайков серии CBR. Высокая эффективность торможения.",
-      priceCurrentRub: "3200.00",
+      priceLocalRub: "3200.00",
+      priceInternationalRub: "3200.00",
       inStock: true,
       quantityAvailable: 15,
       categoryId: insertedCategories[2].id,
@@ -87,8 +89,8 @@ async function seed() {
       brandId: insertedBrands[3].id,
       sku: ["3211154"],
       descriptionShort: "Усиленный ремень вариатора с кевларовыми нитями. Увеличенный срок службы и надежность.",
-      priceCurrentRub: "5800.00",
-      priceOldRub: "8900.00",
+      priceLocalRub: "5800.00",
+      priceInternationalRub: "8900.00",
       inStock: true,
       quantityAvailable: 8,
       categoryId: insertedCategories[3].id,
@@ -101,8 +103,8 @@ async function seed() {
       brandId: insertedBrands[2].id,
       sku: ["267000636"],
       descriptionShort: "Оригинальный импеллер для гидроцикла Sea-Doo GTX 260. Максимальная производительность.",
-      priceCurrentRub: "12500.00",
-      priceOldRub: "14000.00",
+      priceLocalRub: "12500.00",
+      priceInternationalRub: "14000.00",
       inStock: true,
       quantityAvailable: 5,
       vehicleTypeId: insertedVehicleTypes[2].id,
@@ -115,8 +117,8 @@ async function seed() {
       brandId: insertedBrands[4].id,
       sku: ["520VX3-120"],
       descriptionShort: "Усиленная приводная цепь DID для мотоциклов Kawasaki. 120 звеньев.",
-      priceCurrentRub: "4200.00",
-      priceOldRub: "5500.00",
+      priceLocalRub: "4200.00",
+      priceInternationalRub: "5500.00",
       inStock: true,
       quantityAvailable: 12,
       categoryId: insertedCategories[4].id,

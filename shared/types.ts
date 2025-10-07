@@ -13,10 +13,10 @@ export type CartItemWithProduct = CartItem & {
 };
 
 // Product for API responses (with decimal prices as strings converted to numbers)
-export type ProductResponse = Omit<Product, 'priceCurrentRub' | 'priceOldRub' | 'rating' | 'id' | 'brandId' | 'dealType'> & {
+export type ProductResponse = Omit<Product, 'priceLocalRub' | 'priceInternationalRub' | 'rating' | 'id' | 'brandId' | 'dealType'> & {
   id: string; // Convert number ID to string for frontend
-  priceCurrentRub: number;
-  priceOldRub: number | null;
+  priceLocalRub: number;
+  priceInternationalRub: number;
   rating: number | null;
   brand: string; // brandName renamed to brand for ProductCard compatibility
   dealType?: "hot" | "free-shipping" | null;
