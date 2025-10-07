@@ -149,13 +149,8 @@ export default function ProductDetail() {
 
               <div className="flex items-baseline gap-3">
                 <span className="text-4xl font-bold" data-testid="text-price">
-                  {product.priceCurrentRub.toLocaleString("ru-RU")} ₽
+                  {(product.inStock ? product.priceLocalRub : product.priceInternationalRub).toLocaleString("ru-RU")} ₽
                 </span>
-                {product.priceOldRub && (
-                  <span className="text-xl text-muted-foreground line-through">
-                    {product.priceOldRub.toLocaleString("ru-RU")} ₽
-                  </span>
-                )}
               </div>
 
               <p className="text-muted-foreground">{product.descriptionShort}</p>
