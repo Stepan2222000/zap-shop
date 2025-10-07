@@ -194,21 +194,23 @@ export default function ProductDetail() {
                   </div>
                 </div>
 
-                {product.inStock ? (
+                <div className="flex flex-col gap-3">
                   <Button
                     size="lg"
                     className="w-full"
-                    disabled={addToCartMutation.isPending}
+                    disabled={!product.inStock || addToCartMutation.isPending}
                     onClick={() => handleAddToCart(false)}
                     data-testid="button-add-to-cart-local"
                   >
                     <ShoppingCart className="h-5 w-5 mr-2" />
-                    <div className="flex flex-col items-start text-left">
+                    <div className="flex flex-col items-start text-left flex-1">
                       <span className="font-bold">{product.priceLocalRub.toLocaleString("ru-RU")} ₽</span>
-                      <span className="text-xs opacity-80">В наличии • {product.deliveryTimeLocal || "~3-5 дней"}</span>
+                      <span className="text-xs opacity-80">
+                        {product.inStock ? "В наличии" : "Нет в наличии"} • {product.deliveryTimeLocal || "~3-5 дней"}
+                      </span>
                     </div>
                   </Button>
-                ) : (
+                  
                   <Button
                     size="lg"
                     variant="outline"
@@ -218,12 +220,12 @@ export default function ProductDetail() {
                     data-testid="button-add-to-cart-international"
                   >
                     <ShoppingCart className="h-5 w-5 mr-2" />
-                    <div className="flex flex-col items-start text-left">
+                    <div className="flex flex-col items-start text-left flex-1">
                       <span className="font-bold">{product.priceInternationalRub.toLocaleString("ru-RU")} ₽</span>
                       <span className="text-xs opacity-80">Под заказ • {product.deliveryTimeInternational || "~14-21 день"}</span>
                     </div>
                   </Button>
-                )}
+                </div>
 
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div className="flex items-center gap-2 text-muted-foreground">
