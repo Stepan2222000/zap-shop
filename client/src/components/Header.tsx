@@ -33,14 +33,14 @@ export default function Header({ cartItemCount = 0 }: HeaderProps) {
       </div>
 
       {/* Main Header */}
-      <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
-        <div className="flex h-18 items-center justify-between gap-6">
-          <div className="flex items-center gap-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:px-12">
+        <div className="flex h-14 sm:h-16 lg:h-18 items-center justify-between gap-2 sm:gap-4 lg:gap-6">
+          <div className="flex items-center gap-3 sm:gap-6 lg:gap-8">
             {/* Logo */}
             <Link href="/" data-testid="link-home">
               <div className="flex items-center gap-2 group cursor-pointer">
-                <span className="text-xl font-semibold text-foreground">
-                  SmartRecipe<span className="text-primary">Book</span>
+                <span className="text-base sm:text-lg lg:text-xl font-semibold text-foreground whitespace-nowrap">
+                  Smart<span className="text-primary hidden xs:inline">Recipe</span><span className="text-primary">Book</span>
                 </span>
               </div>
             </Link>
@@ -81,22 +81,22 @@ export default function Header({ cartItemCount = 0 }: HeaderProps) {
           </div>
 
           {/* Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
             <Link href="/parts" data-testid="link-search">
               <button
-                className="h-10 w-10 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent rounded-md transition-colors"
+                className="h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent rounded-md transition-colors"
                 data-testid="button-search"
               >
-                <Search className="h-5 w-5" />
+                <Search className="h-4 w-4 sm:h-5 sm:w-5" />
               </button>
             </Link>
 
             <Link href="/cart" data-testid="link-cart">
-              <button className="h-10 w-10 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent rounded-md transition-colors relative">
-                <ShoppingCart className="h-5 w-5" />
+              <button className="h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent rounded-md transition-colors relative">
+                <ShoppingCart className="h-4 w-4 sm:h-5 sm:w-5" />
                 {cartItemCount > 0 && (
                   <Badge
-                    className="absolute -right-1 -top-1 h-5 min-w-5 px-1.5 text-xs"
+                    className="absolute -right-1 -top-1 h-4 min-w-4 sm:h-5 sm:min-w-5 px-1 sm:px-1.5 text-[10px] sm:text-xs"
                     data-testid="badge-cart-count"
                   >
                     {cartItemCount}
@@ -105,7 +105,9 @@ export default function Header({ cartItemCount = 0 }: HeaderProps) {
               </button>
             </Link>
 
-            <ThemeToggle />
+            <div className="hidden sm:block">
+              <ThemeToggle />
+            </div>
           </div>
         </div>
       </div>

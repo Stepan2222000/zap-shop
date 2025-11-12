@@ -230,7 +230,7 @@ export default function Parts() {
       <main>
         {/* Search Bar */}
         <div className="bg-card border-b border-border">
-          <div className="mx-auto max-w-7xl px-4 py-4">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-3 sm:py-4">
             <SearchBar
               value={searchQuery}
               onChange={setSearchQuery}
@@ -240,7 +240,7 @@ export default function Parts() {
           </div>
         </div>
 
-        <div className="mx-auto max-w-7xl px-4 py-6">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
           <div className="flex gap-6">
             {/* Filters Sidebar */}
             <aside className="hidden lg:block shrink-0 w-64">
@@ -252,12 +252,12 @@ export default function Parts() {
             {/* Products Section */}
             <div className="flex-1 min-w-0">
               {/* Toolbar */}
-              <div className="bg-card border border-border rounded-lg p-4 mb-6">
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                  <div className="flex items-center gap-4 flex-wrap">
+              <div className="bg-card border border-border rounded-lg p-3 sm:p-4 mb-4 sm:mb-6">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
+                  <div className="flex items-center gap-3 sm:gap-4 flex-wrap w-full sm:w-auto">
                     <Sheet>
                       <SheetTrigger asChild>
-                        <Button variant="outline" className="lg:hidden" data-testid="button-open-filters">
+                        <Button variant="outline" size="sm" className="lg:hidden" data-testid="button-open-filters">
                           <SlidersHorizontal className="h-4 w-4 mr-2" />
                           Фильтры
                         </Button>
@@ -266,16 +266,17 @@ export default function Parts() {
                         {filterSidebar}
                       </SheetContent>
                     </Sheet>
-                    
-                    <div className="text-sm">
+
+                    <div className="text-xs sm:text-sm">
                       <span className="text-muted-foreground">Найдено:</span>
                       <span className="font-bold text-foreground ml-1">
-                        {totalProducts.toLocaleString('ru-RU')} товара
+                        {totalProducts.toLocaleString('ru-RU')}
+                        <span className="hidden sm:inline"> товара</span>
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3 w-full sm:w-auto">
+                  <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
                     <div className="hidden md:flex items-center gap-1 bg-muted rounded-lg p-1">
                       <Button
                         variant={viewMode === "grid" ? "default" : "ghost"}
@@ -296,7 +297,7 @@ export default function Parts() {
                     </div>
 
                     <Select value={sortBy} onValueChange={setSortBy}>
-                      <SelectTrigger className="w-full sm:w-48" data-testid="select-sort">
+                      <SelectTrigger className="w-full sm:w-48 h-9 text-xs sm:text-sm" data-testid="select-sort">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -315,18 +316,18 @@ export default function Parts() {
               {/* Products Grid */}
               {isLoading ? (
                 <div className="text-center py-12">
-                  <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-                  <p className="mt-4 text-muted-foreground">Загрузка товаров...</p>
+                  <div className="inline-block animate-spin rounded-full h-10 w-10 sm:h-12 sm:w-12 border-b-2 border-primary"></div>
+                  <p className="mt-4 text-sm sm:text-base text-muted-foreground">Загрузка товаров...</p>
                 </div>
               ) : products.length === 0 ? (
                 <div className="text-center py-12 bg-card border border-border rounded-lg">
-                  <p className="text-muted-foreground">Товары не найдены</p>
-                  <Button onClick={handleClearFilters} className="mt-4">
+                  <p className="text-sm sm:text-base text-muted-foreground">Товары не найдены</p>
+                  <Button onClick={handleClearFilters} size="sm" className="mt-4">
                     Сбросить фильтры
                   </Button>
                 </div>
               ) : (
-                <div className={`grid ${viewMode === "grid" ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" : "grid-cols-1"} gap-4`}>
+                <div className={`grid ${viewMode === "grid" ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4" : "grid-cols-1"} gap-3 sm:gap-4`}>
                   {products.map((product: any) => (
                     <ProductCard
                       key={product.id}
@@ -339,83 +340,93 @@ export default function Parts() {
 
               {/* Pagination */}
               {totalPages > 1 && (
-                <div className="mt-8 bg-card border border-border rounded-lg p-4">
-                  <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <div className="text-sm text-muted-foreground">
-                      Показано <span className="font-semibold text-foreground">{((currentPage - 1) * itemsPerPage) + 1}-{Math.min(currentPage * itemsPerPage, totalProducts)}</span> из <span className="font-semibold text-foreground">{totalProducts.toLocaleString('ru-RU')}</span> товаров
+                <div className="mt-6 sm:mt-8 bg-card border border-border rounded-lg p-3 sm:p-4">
+                  <div className="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
+                    <div className="text-xs sm:text-sm text-muted-foreground text-center sm:text-left">
+                      <span className="hidden sm:inline">Показано </span>
+                      <span className="font-semibold text-foreground">{((currentPage - 1) * itemsPerPage) + 1}-{Math.min(currentPage * itemsPerPage, totalProducts)}</span>
+                      <span> из </span>
+                      <span className="font-semibold text-foreground">{totalProducts.toLocaleString('ru-RU')}</span>
+                      <span className="hidden sm:inline"> товаров</span>
                     </div>
-                    
+
                     <div className="flex items-center gap-1 flex-wrap justify-center">
-                      <Button 
-                        variant="outline" 
+                      <Button
+                        variant="outline"
                         size="sm"
                         disabled={currentPage === 1}
                         onClick={() => setCurrentPage(currentPage - 1)}
+                        className="h-8 px-2 sm:px-3"
                       >
-                        <ChevronLeft className="h-4 w-4" />
+                        <ChevronLeft className="h-3 w-3 sm:h-4 sm:w-4" />
                         <span className="hidden sm:inline ml-1">Назад</span>
                       </Button>
-                      
+
                       <div className="flex items-center gap-1">
                         {currentPage > 2 && (
                           <>
-                            <Button 
-                              variant="outline" 
+                            <Button
+                              variant="outline"
                               size="sm"
                               onClick={() => setCurrentPage(1)}
+                              className="h-8 w-8 p-0 hidden sm:flex"
                             >
                               1
                             </Button>
-                            {currentPage > 3 && <span className="px-2 text-muted-foreground">...</span>}
+                            {currentPage > 3 && <span className="px-1 sm:px-2 text-muted-foreground text-xs sm:text-sm hidden sm:inline">...</span>}
                           </>
                         )}
-                        
+
                         {currentPage > 1 && (
-                          <Button 
-                            variant="outline" 
+                          <Button
+                            variant="outline"
                             size="sm"
                             onClick={() => setCurrentPage(currentPage - 1)}
+                            className="h-8 w-8 p-0 hidden sm:flex"
                           >
                             {currentPage - 1}
                           </Button>
                         )}
-                        
-                        <Button size="sm" className="bg-primary text-primary-foreground">
+
+                        <Button size="sm" className="bg-primary text-primary-foreground h-8 w-8 p-0">
                           {currentPage}
                         </Button>
-                        
+
                         {currentPage < totalPages && (
-                          <Button 
-                            variant="outline" 
+                          <Button
+                            variant="outline"
                             size="sm"
                             onClick={() => setCurrentPage(currentPage + 1)}
+                            className="h-8 w-8 p-0 hidden sm:flex"
                           >
                             {currentPage + 1}
                           </Button>
                         )}
-                        
+
                         {currentPage < totalPages - 1 && (
                           <>
-                            {currentPage < totalPages - 2 && <span className="px-2 text-muted-foreground">...</span>}
-                            <Button 
-                              variant="outline" 
+                            {currentPage < totalPages - 2 && <span className="px-1 sm:px-2 text-muted-foreground text-xs sm:text-sm hidden sm:inline">...</span>}
+                            <Button
+                              variant="outline"
                               size="sm"
                               onClick={() => setCurrentPage(totalPages)}
+                              className="h-8 w-8 p-0 hidden sm:flex"
                             >
                               {totalPages}
                             </Button>
                           </>
                         )}
                       </div>
-                      
-                      <Button 
-                        variant="outline" 
+
+                      <Button
+                        variant="outline"
                         size="sm"
                         disabled={currentPage === totalPages}
                         onClick={() => setCurrentPage(currentPage + 1)}
+                        className="h-8 px-2 sm:px-3"
                       >
                         <span className="hidden sm:inline mr-1">Вперед</span>
-                        <ChevronRight className="h-4 w-4" />
+                        <ChevronRight className="h-3 w-3 sm:h-4 sm:w-4" />
                       </Button>
                     </div>
                   </div>
