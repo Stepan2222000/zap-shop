@@ -224,7 +224,7 @@ export default function Parts() {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white dark:from-gray-950 dark:to-gray-900">
+    <div className="min-h-screen bg-background">
       <Header cartItemCount={cartItemCount} />
 
       <main>
@@ -315,12 +315,12 @@ export default function Parts() {
               {/* Products Grid */}
               {isLoading ? (
                 <div className="text-center py-12">
-                  <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-red-600"></div>
-                  <p className="mt-4 text-gray-600 dark:text-gray-400">Загрузка товаров...</p>
+                  <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+                  <p className="mt-4 text-muted-foreground">Загрузка товаров...</p>
                 </div>
               ) : products.length === 0 ? (
-                <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-lg">
-                  <p className="text-gray-600 dark:text-gray-400">Товары не найдены</p>
+                <div className="text-center py-12 bg-card border border-border rounded-lg">
+                  <p className="text-muted-foreground">Товары не найдены</p>
                   <Button onClick={handleClearFilters} className="mt-4">
                     Сбросить фильтры
                   </Button>

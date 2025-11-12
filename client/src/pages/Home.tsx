@@ -64,15 +64,15 @@ export default function Home() {
 
       {/* Info Banner */}
       <section className="border-b border-border">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex items-center justify-center gap-12 flex-wrap">
+        <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12 py-12">
+          <div className="flex items-center justify-center gap-16 flex-wrap">
             <div className="flex items-center gap-3">
               <div className="bg-primary/10 p-2.5 rounded-lg">
                 <Shield className="h-5 w-5 text-primary" />
               </div>
               <div className="text-left">
-                <div className="text-foreground font-semibold text-sm">100% оригинал</div>
-                <div className="text-muted-foreground text-xs">Гарантия подлинности</div>
+                <div className="text-foreground font-medium text-sm">100% оригинал</div>
+                <div className="text-muted-foreground text-sm">Гарантия подлинности</div>
               </div>
             </div>
             <div className="flex items-center gap-3">
@@ -80,8 +80,8 @@ export default function Home() {
                 <Truck className="h-5 w-5 text-primary" />
               </div>
               <div className="text-left">
-                <div className="text-foreground font-semibold text-sm">Быстрая доставка</div>
-                <div className="text-muted-foreground text-xs">По всей России</div>
+                <div className="text-foreground font-medium text-sm">Быстрая доставка</div>
+                <div className="text-muted-foreground text-sm">По всей России</div>
               </div>
             </div>
             <div className="flex items-center gap-3">
@@ -89,8 +89,8 @@ export default function Home() {
                 <Award className="h-5 w-5 text-primary" />
               </div>
               <div className="text-left">
-                <div className="text-foreground font-semibold text-sm">Гарантия</div>
-                <div className="text-muted-foreground text-xs">На все товары</div>
+                <div className="text-foreground font-medium text-sm">Гарантия</div>
+                <div className="text-muted-foreground text-sm">На все товары</div>
               </div>
             </div>
           </div>
@@ -98,50 +98,50 @@ export default function Home() {
       </section>
 
       {/* Stats Section */}
-      <section className="py-16 bg-muted/30">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            <Card className="p-6 text-center">
-              <div className="text-4xl font-semibold text-foreground mb-2">50,000+</div>
-              <div className="text-sm text-muted-foreground">Товаров в наличии</div>
+      <section className="py-20">
+        <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            <Card className="p-8 text-center">
+              <div className="text-4xl font-medium text-foreground mb-3">50,000+</div>
+              <div className="text-base text-muted-foreground">Товаров в наличии</div>
             </Card>
-            <Card className="p-6 text-center">
-              <div className="text-4xl font-semibold text-foreground mb-2">24/7</div>
-              <div className="text-sm text-muted-foreground">Поддержка клиентов</div>
+            <Card className="p-8 text-center">
+              <div className="text-4xl font-medium text-foreground mb-3">24/7</div>
+              <div className="text-base text-muted-foreground">Поддержка клиентов</div>
             </Card>
-            <Card className="p-6 text-center">
-              <div className="text-4xl font-semibold text-foreground mb-2">1-2</div>
-              <div className="text-sm text-muted-foreground">Дня доставка</div>
+            <Card className="p-8 text-center">
+              <div className="text-4xl font-medium text-foreground mb-3">1-2</div>
+              <div className="text-base text-muted-foreground">Дня доставка</div>
             </Card>
-            <Card className="p-6 text-center">
-              <div className="text-4xl font-semibold text-foreground mb-2">15+</div>
-              <div className="text-sm text-muted-foreground">Лет на рынке</div>
+            <Card className="p-8 text-center">
+              <div className="text-4xl font-medium text-foreground mb-3">15+</div>
+              <div className="text-base text-muted-foreground">Лет на рынке</div>
             </Card>
           </div>
         </div>
       </section>
 
       {/* Brands Section */}
-      <section className="py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
+      <section className="py-20">
+        <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
+          <div className="text-center mb-16">
             <Badge variant="secondary" className="mb-4">
               Официальный дилер
             </Badge>
-            <h2 className="text-3xl md:text-4xl font-semibold text-foreground mb-3">
+            <h2 className="text-3xl md:text-4xl font-medium text-foreground mb-4 tracking-tight">
               Топовые бренды
             </h2>
-            <p className="text-muted-foreground">Работаем напрямую с производителями</p>
+            <p className="text-base text-muted-foreground">Работаем напрямую с производителями</p>
           </div>
 
           {brandsLoading ? (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
               {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
                 <Card key={i} className="h-40 animate-pulse bg-muted" />
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
               {brands.map((brand) => (
                 <BrandCard key={brand.slug} name={brand.name} slug={brand.slug} productCount={brand.productCount || 0} />
               ))}
@@ -160,26 +160,26 @@ export default function Home() {
       </section>
 
       {/* Featured Products */}
-      <section className="py-16 bg-muted/30">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
+      <section className="py-20">
+        <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
+          <div className="text-center mb-16">
             <Badge variant="default" className="mb-4">
               Горячие предложения
             </Badge>
-            <h2 className="text-3xl md:text-4xl font-semibold text-foreground mb-3">
+            <h2 className="text-3xl md:text-4xl font-medium text-foreground mb-4 tracking-tight">
               Специальные предложения
             </h2>
-            <p className="text-muted-foreground">Ограниченное количество • Только оригинал</p>
+            <p className="text-base text-muted-foreground">Ограниченное количество • Только оригинал</p>
           </div>
 
           {productsLoading ? (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 mb-12">
               {[1, 2, 3, 4, 5].map((i) => (
                 <Card key={i} className="h-96 animate-pulse bg-muted" />
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 mb-12">
               {featuredProducts.map((product) => (
                 <ProductCard
                   key={product.id}
@@ -201,21 +201,21 @@ export default function Home() {
       </section>
 
       {/* Features Section */}
-      <section className="py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
+      <section className="py-20">
+        <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
+          <div className="text-center mb-16">
             <Badge variant="secondary" className="mb-4">
               Гарантия оригинальности
             </Badge>
-            <h2 className="text-3xl md:text-4xl font-semibold text-foreground mb-3">
+            <h2 className="text-3xl md:text-4xl font-medium text-foreground mb-4 tracking-tight">
               Почему выбирают нас
             </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
+            <p className="text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
               Мы работаем только с оригинальными запчастями от официальных производителей
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {[
               {
                 icon: <Shield className="h-8 w-8" />,
@@ -238,12 +238,12 @@ export default function Home() {
                 desc: "Проверено тысячами клиентов",
               },
             ].map((feature, idx) => (
-              <Card key={idx} className="p-6 text-center">
-                <div className="w-14 h-14 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-4 text-primary">
+              <Card key={idx} className="p-8 text-center">
+                <div className="w-14 h-14 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-5 text-primary">
                   {feature.icon}
                 </div>
-                <h3 className="text-foreground font-semibold text-sm mb-2">{feature.title}</h3>
-                <p className="text-muted-foreground text-sm">{feature.desc}</p>
+                <h3 className="text-foreground font-medium text-base mb-2">{feature.title}</h3>
+                <p className="text-muted-foreground text-sm leading-relaxed">{feature.desc}</p>
               </Card>
             ))}
           </div>
@@ -251,8 +251,8 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-border py-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <footer className="border-t border-border py-16">
+        <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
             <div>
               <div className="mb-4">

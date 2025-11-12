@@ -87,19 +87,19 @@ export default function ProductCard({
         </div>
 
         {/* Content Section */}
-        <div className="p-4 flex flex-col flex-1 gap-3">
+        <div className="p-5 flex flex-col flex-1 gap-3">
           {/* Brand */}
           <div className="text-xs font-medium text-primary">
             {brand}
           </div>
 
           {/* Product Name */}
-          <h3 className="font-semibold text-sm line-clamp-2 text-foreground leading-snug min-h-[2.5rem]">
+          <h3 className="font-semibold text-base line-clamp-2 text-foreground leading-snug min-h-[2.5rem]">
             {name}
           </h3>
 
           {/* SKU */}
-          <div className="text-xs text-muted-foreground">
+          <div className="text-sm text-muted-foreground">
             Арт. {Array.isArray(sku) ? sku[0] : sku}
             {Array.isArray(sku) && sku.length > 1 && ` +${sku.length - 1}`}
           </div>

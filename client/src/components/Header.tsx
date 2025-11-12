@@ -13,8 +13,8 @@ export default function Header({ cartItemCount = 0 }: HeaderProps) {
     <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border">
       {/* Top Bar - optional info bar */}
       <div className="hidden md:block border-b border-border">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex h-10 items-center justify-between text-sm text-muted-foreground">
+        <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
+          <div className="flex h-12 items-center justify-between text-sm text-muted-foreground">
             <div className="flex items-center gap-6">
               <a href="tel:+74951234567" className="flex items-center gap-2 hover:text-foreground transition-colors">
                 <Phone className="h-4 w-4" />
@@ -33,8 +33,8 @@ export default function Header({ cartItemCount = 0 }: HeaderProps) {
       </div>
 
       {/* Main Header */}
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between gap-4">
+      <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
+        <div className="flex h-18 items-center justify-between gap-6">
           <div className="flex items-center gap-8">
             {/* Logo */}
             <Link href="/" data-testid="link-home">

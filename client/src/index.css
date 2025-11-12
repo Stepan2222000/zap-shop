@@ -4,95 +4,95 @@
 
 /* LIGHT MODE - Claude-inspired minimal design */
 :root {
-  --button-outline: rgba(0,0,0, .08);
-  --badge-outline: rgba(0,0,0, .06);
+  --button-outline: rgba(0,0,0, .06);
+  --badge-outline: rgba(0,0,0, .04);
 
   /* Automatic computation of border around primary / danger buttons */
-  --opaque-button-border-intensity: -6; /* In terms of percentages */
+  --opaque-button-border-intensity: -4; /* In terms of percentages */
 
   /* Backgrounds applied on top of other backgrounds when hovered/active */
-  --elevate-1: rgba(0,0,0, .02);
-  --elevate-2: rgba(0,0,0, .04);
+  --elevate-1: rgba(0,0,0, .015);
+  --elevate-2: rgba(0,0,0, .03);
 
-  /* Neutral gray base - Claude style */
-  --background: 0 0% 98%;
+  /* Extremely light background - Claude style */
+  --background: 0 0% 99.5%;
 
-  --foreground: 0 0% 9%;
+  --foreground: 0 0% 7%;
 
-  --border: 0 0% 89%;
+  --border: 0 0% 92%;
 
   --card: 0 0% 100%;
 
-  --card-foreground: 0 0% 9%;
+  --card-foreground: 0 0% 7%;
 
-  --card-border: 0 0% 92%;
+  --card-border: 0 0% 94%;
 
-  --sidebar: 0 0% 98%;
+  --sidebar: 0 0% 99.5%;
 
-  --sidebar-foreground: 0 0% 9%;
+  --sidebar-foreground: 0 0% 7%;
 
-  --sidebar-border: 0 0% 89%;
+  --sidebar-border: 0 0% 92%;
 
-  /* Soft orange accent - replacing harsh red */
-  --sidebar-primary: 25 75% 55%;
+  /* Warm orange-brown accent - like Claude */
+  --sidebar-primary: 25 65% 52%;
 
   --sidebar-primary-foreground: 0 0% 100%;
 
-  --sidebar-accent: 0 0% 96%;
+  --sidebar-accent: 0 0% 97%;
 
-  --sidebar-accent-foreground: 0 0% 9%;
+  --sidebar-accent-foreground: 0 0% 7%;
 
-  --sidebar-ring: 25 75% 55%;
+  --sidebar-ring: 25 65% 52%;
 
   --popover: 0 0% 100%;
 
-  --popover-foreground: 0 0% 9%;
+  --popover-foreground: 0 0% 7%;
 
-  --popover-border: 0 0% 92%;
+  --popover-border: 0 0% 94%;
 
-  /* Primary accent - soft orange instead of red */
-  --primary: 25 75% 55%;
+  /* Primary accent - warm orange-brown like Claude */
+  --primary: 25 65% 52%;
 
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 0 0% 96%;
+  --secondary: 0 0% 97%;
 
-  --secondary-foreground: 0 0% 9%;
+  --secondary-foreground: 0 0% 7%;
 
-  --muted: 0 0% 96%;
+  --muted: 0 0% 97%;
 
-  --muted-foreground: 0 0% 45%;
+  --muted-foreground: 0 0% 42%;
 
-  --accent: 0 0% 96%;
+  --accent: 0 0% 97%;
 
-  --accent-foreground: 0 0% 9%;
+  --accent-foreground: 0 0% 7%;
 
-  /* Destructive stays red but softer */
-  --destructive: 0 72% 51%;
+  /* Destructive stays red but more muted */
+  --destructive: 0 65% 48%;
 
   --destructive-foreground: 0 0% 100%;
 
-  --input: 0 0% 89%;
-  --ring: 25 75% 55%;
-  --chart-1: 210 60% 50%;
-  --chart-2: 145 40% 50%;
-  --chart-3: 25 75% 55%;
-  --chart-4: 280 50% 55%;
-  --chart-5: 170 45% 50%;
+  --input: 0 0% 92%;
+  --ring: 25 65% 52%;
+  --chart-1: 210 50% 48%;
+  --chart-2: 145 35% 48%;
+  --chart-3: 25 65% 52%;
+  --chart-4: 280 45% 52%;
+  --chart-5: 170 40% 48%;
 
   /* Inter font family - Claude style */
   --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: "SF Mono", Menlo, Monaco, Consolas, monospace;
   --radius: .5rem; /* 8px */
-  --shadow-2xs: 0px 1px 2px 0px hsl(220 15% 15% / 0.05);
-  --shadow-xs: 0px 1px 3px 0px hsl(220 15% 15% / 0.08);
-  --shadow-sm: 0px 2px 4px 0px hsl(220 15% 15% / 0.06), 0px 1px 2px -1px hsl(220 15% 15% / 0.08);
-  --shadow: 0px 4px 6px 0px hsl(220 15% 15% / 0.07), 0px 2px 4px -1px hsl(220 15% 15% / 0.06);
-  --shadow-md: 0px 6px 12px 0px hsl(220 15% 15% / 0.08), 0px 2px 6px -2px hsl(220 15% 15% / 0.08);
-  --shadow-lg: 0px 10px 20px 0px hsl(220 15% 15% / 0.10), 0px 4px 8px -2px hsl(220 15% 15% / 0.08);
-  --shadow-xl: 0px 16px 32px 0px hsl(220 15% 15% / 0.12), 0px 8px 16px -4px hsl(220 15% 15% / 0.10);
-  --shadow-2xl: 0px 24px 48px 0px hsl(220 15% 15% / 0.15);
+  --shadow-2xs: 0px 1px 2px 0px hsl(220 15% 15% / 0.03);
+  --shadow-xs: 0px 1px 2px 0px hsl(220 15% 15% / 0.04);
+  --shadow-sm: 0px 1px 3px 0px hsl(220 15% 15% / 0.04), 0px 1px 2px -1px hsl(220 15% 15% / 0.05);
+  --shadow: 0px 2px 4px 0px hsl(220 15% 15% / 0.04), 0px 1px 3px -1px hsl(220 15% 15% / 0.04);
+  --shadow-md: 0px 4px 8px 0px hsl(220 15% 15% / 0.05), 0px 2px 4px -2px hsl(220 15% 15% / 0.05);
+  --shadow-lg: 0px 6px 12px 0px hsl(220 15% 15% / 0.06), 0px 3px 6px -2px hsl(220 15% 15% / 0.05);
+  --shadow-xl: 0px 10px 20px 0px hsl(220 15% 15% / 0.07), 0px 4px 10px -4px hsl(220 15% 15% / 0.06);
+  --shadow-2xl: 0px 16px 32px 0px hsl(220 15% 15% / 0.08);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 
@@ -129,90 +129,90 @@
 
 /* DARK MODE - Claude-inspired minimal design */
 .dark {
-  --button-outline: rgba(255,255,255, .08);
-  --badge-outline: rgba(255,255,255, .06);
+  --button-outline: rgba(255,255,255, .06);
+  --badge-outline: rgba(255,255,255, .04);
 
-  --opaque-button-border-intensity: 6;  /* In terms of percentages */
+  --opaque-button-border-intensity: 4;  /* In terms of percentages */
 
   /* Backgrounds applied on top of other backgrounds when hovered/active */
-  --elevate-1: rgba(255,255,255, .03);
-  --elevate-2: rgba(255,255,255, .06);
+  --elevate-1: rgba(255,255,255, .02);
+  --elevate-2: rgba(255,255,255, .04);
 
-  /* Very dark background - Claude style */
-  --background: 0 0% 4%;
+  /* Dark gray background - Claude style (not pure black) */
+  --background: 0 0% 13%;
 
-  --foreground: 0 0% 90%;
+  --foreground: 0 0% 96%;
 
-  --border: 0 0% 15%;
+  --border: 0 0% 22%;
 
-  --card: 0 0% 7%;
+  --card: 0 0% 15%;
 
-  --card-foreground: 0 0% 90%;
+  --card-foreground: 0 0% 96%;
 
-  --card-border: 0 0% 15%;
+  --card-border: 0 0% 22%;
 
-  --sidebar: 0 0% 4%;
+  --sidebar: 0 0% 13%;
 
-  --sidebar-foreground: 0 0% 90%;
+  --sidebar-foreground: 0 0% 96%;
 
-  --sidebar-border: 0 0% 15%;
+  --sidebar-border: 0 0% 22%;
 
-  /* Soft orange accent for dark mode */
-  --sidebar-primary: 25 75% 58%;
+  /* Warm orange-brown accent for dark mode - like Claude */
+  --sidebar-primary: 25 70% 60%;
 
   --sidebar-primary-foreground: 0 0% 100%;
 
-  --sidebar-accent: 0 0% 10%;
+  --sidebar-accent: 0 0% 18%;
 
-  --sidebar-accent-foreground: 0 0% 90%;
+  --sidebar-accent-foreground: 0 0% 96%;
 
-  --sidebar-ring: 25 75% 58%;
+  --sidebar-ring: 25 70% 60%;
 
-  --popover: 0 0% 7%;
+  --popover: 0 0% 15%;
 
-  --popover-foreground: 0 0% 90%;
+  --popover-foreground: 0 0% 96%;
 
-  --popover-border: 0 0% 15%;
+  --popover-border: 0 0% 22%;
 
-  /* Primary accent - soft orange */
-  --primary: 25 75% 58%;
+  /* Primary accent - warm orange-brown like Claude */
+  --primary: 25 70% 60%;
 
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 0 0% 12%;
+  --secondary: 0 0% 20%;
 
-  --secondary-foreground: 0 0% 90%;
+  --secondary-foreground: 0 0% 96%;
 
-  --muted: 0 0% 12%;
+  --muted: 0 0% 20%;
 
-  --muted-foreground: 0 0% 55%;
+  --muted-foreground: 0 0% 65%;
 
-  --accent: 0 0% 12%;
+  --accent: 0 0% 20%;
 
-  --accent-foreground: 0 0% 90%;
+  --accent-foreground: 0 0% 96%;
 
-  /* Destructive red - softer for dark mode */
-  --destructive: 0 72% 55%;
+  /* Destructive red - muted for dark mode */
+  --destructive: 0 60% 52%;
 
   --destructive-foreground: 0 0% 100%;
 
-  --input: 0 0% 15%;
-  --ring: 25 75% 58%;
-  --chart-1: 210 60% 60%;
-  --chart-2: 145 40% 55%;
-  --chart-3: 25 75% 58%;
-  --chart-4: 280 50% 60%;
-  --chart-5: 170 45% 55%;
+  --input: 0 0% 22%;
+  --ring: 25 70% 60%;
+  --chart-1: 210 50% 58%;
+  --chart-2: 145 35% 52%;
+  --chart-3: 25 70% 60%;
+  --chart-4: 280 45% 58%;
+  --chart-5: 170 40% 52%;
 
-  /* Subtle shadows for dark mode */
-  --shadow-2xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.20);
-  --shadow-xs: 0px 1px 3px 0px hsl(0 0% 0% / 0.25);
-  --shadow-sm: 0px 2px 4px 0px hsl(0 0% 0% / 0.20), 0px 1px 2px -1px hsl(0 0% 0% / 0.25);
-  --shadow: 0px 4px 6px 0px hsl(0 0% 0% / 0.25), 0px 2px 4px -1px hsl(0 0% 0% / 0.20);
-  --shadow-md: 0px 6px 12px 0px hsl(0 0% 0% / 0.30), 0px 2px 6px -2px hsl(0 0% 0% / 0.25);
-  --shadow-lg: 0px 10px 20px 0px hsl(0 0% 0% / 0.35), 0px 4px 8px -2px hsl(0 0% 0% / 0.30);
-  --shadow-xl: 0px 16px 32px 0px hsl(0 0% 0% / 0.40), 0px 8px 16px -4px hsl(0 0% 0% / 0.35);
-  --shadow-2xl: 0px 24px 48px 0px hsl(0 0% 0% / 0.45);
+  /* Extremely subtle shadows for dark mode */
+  --shadow-2xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.15);
+  --shadow-xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.18);
+  --shadow-sm: 0px 1px 3px 0px hsl(0 0% 0% / 0.18), 0px 1px 2px -1px hsl(0 0% 0% / 0.20);
+  --shadow: 0px 2px 4px 0px hsl(0 0% 0% / 0.20), 0px 1px 3px -1px hsl(0 0% 0% / 0.18);
+  --shadow-md: 0px 4px 8px 0px hsl(0 0% 0% / 0.22), 0px 2px 4px -2px hsl(0 0% 0% / 0.20);
+  --shadow-lg: 0px 6px 12px 0px hsl(0 0% 0% / 0.25), 0px 3px 6px -2px hsl(0 0% 0% / 0.22);
+  --shadow-xl: 0px 10px 20px 0px hsl(0 0% 0% / 0.28), 0px 4px 10px -4px hsl(0 0% 0% / 0.25);
+  --shadow-2xl: 0px 16px 32px 0px hsl(0 0% 0% / 0.30);
 
   /* Fallback for older browsers */
   --sidebar-primary-border: hsl(var(--sidebar-primary));
