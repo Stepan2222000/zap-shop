@@ -53,7 +53,7 @@ class SessionBackend:
             max_age=self.max_age,
             httponly=True,
             samesite="lax",
-            secure=False,  # Set to True in production with HTTPS
+            secure=settings.env == "production",  # Secure only in production
         )
 
         return session_id
@@ -91,9 +91,9 @@ class SessionBackend:
         """Remove sessions older than specified days."""
         query = """
         DELETE FROM cart_sessions
-        WHERE updated_at < CURRENT_TIMESTAMP - INTERVAL '%s days'
-        """ % days
-        result = await self.db.execute(query)
+        WHERE updated_at < CURRENT_TIMESTAMP - INTERVAL '1 day' * $1
+        """
+        result = await self.db.execute(query, days)
         return result
 
 
